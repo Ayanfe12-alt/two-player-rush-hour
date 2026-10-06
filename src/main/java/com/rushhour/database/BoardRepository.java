@@ -13,6 +13,8 @@ public interface BoardRepository {
      * @param board validated layout
      * @return new database identifier
      * @throws SQLException if saving fails
+     * @throws IllegalArgumentException if name is null or blank
+     * @throws NullPointerException if board is null
      */
     long save(String name, Board board) throws SQLException;
 

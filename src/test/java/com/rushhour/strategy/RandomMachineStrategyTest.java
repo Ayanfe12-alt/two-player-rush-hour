@@ -15,7 +15,10 @@ import org.junit.jupiter.api.Test;
 class RandomMachineStrategyTest {
     private final GameEngine engine = new GameEngine();
 
-    /** Creates open lanes with long moves and both winning outcomes. */
+    /**
+     * Creates open lanes with long moves and both winning outcomes.
+     * @return immutable starting machine fixture
+     */
     private GameState source() {
         return GameState.start(Board.playable(2, 5, List.of(
                 VehicleFactory.create("A", 0, 1, 2, Orientation.HORIZONTAL, VehicleType.HERO_A),
@@ -29,10 +32,17 @@ class RandomMachineStrategyTest {
         private int calls;
         private int lastBound;
 
-        /** Supplies a chosen index for the next bounded draw. */
+        /**
+         * Supplies a chosen index for the next bounded draw.
+         * @param index zero-based exit lane or controlled random selection index
+         */
         private IndexRandom(int index) { this.index = index; }
 
-        /** Records the exact bound and supplies the deterministic result. */
+        /**
+         * Records the exact bound and supplies the deterministic result.
+         * @param bound exclusive successor-index upper bound
+         * @return the controlled index after verifying the expected bound
+         */
         @Override
         public int nextInt(int bound) {
             assertTrue(index >= 0 && index < bound);
@@ -41,7 +51,10 @@ class RandomMachineStrategyTest {
             return index;
         }
 
-        /** Rejects use of an unbounded/random alternative by the strategy. */
+        /**
+         * Rejects use of an unbounded/random alternative by the strategy.
+         * @return no value; this method rejects unexpected random API use
+         */
         @Override
         public long nextLong() { throw new AssertionError("Expected a single bounded nextInt draw"); }
     }

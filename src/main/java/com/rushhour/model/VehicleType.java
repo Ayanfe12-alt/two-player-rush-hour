@@ -11,6 +11,7 @@ public enum VehicleType {
     /** Neutral obstacle with no owner or exit. */
     NORMAL(null);
 
+    /** Hero owner, or null for the neutral role. */
     private final PlayerType owner;
 
     /**
@@ -19,6 +20,9 @@ public enum VehicleType {
      */
     VehicleType(PlayerType owner) { this.owner = owner; }
 
-    /** @return hero owner, or empty for a neutral vehicle */
+    /**
+     * Returns hero owner, or empty for a neutral vehicle.
+     * @return hero owner, or empty for a neutral vehicle
+     */
     public Optional<PlayerType> owner() { return Optional.ofNullable(owner); }
 }

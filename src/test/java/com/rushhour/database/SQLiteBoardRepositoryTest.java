@@ -14,10 +14,16 @@ import org.junit.jupiter.api.io.TempDir;
 class SQLiteBoardRepositoryTest {
     @TempDir Path directory;
 
-    /** Returns a local temporary database file. */
+    /**
+     * Returns a local temporary database file.
+     * @return path to a fresh temporary SQLite database
+     */
     private Path database() { return directory.resolve("boards.db"); }
 
-    /** Complete mode, exits and every vehicle property survive a newly opened repository. */
+    /**
+     * Complete mode, exits and every vehicle property survive a newly opened repository.
+     * @throws Exception if temporary database setup or independent SQL verification fails
+     */
     @Test
     void savedBoardLoadsThroughNewRepositoryInstance() throws Exception {
         var board = DefaultBoard.create().asDraft().withoutExit(PlayerType.A)
@@ -33,7 +39,10 @@ class SQLiteBoardRepositoryTest {
         assertEquals("A 'quoted' board; DROP TABLE boards; --", reopened.list().get(0).name());
     }
 
-    /** Saving the same name inserts independent records instead of silently overwriting. */
+    /**
+     * Saving the same name inserts independent records instead of silently overwriting.
+     * @throws Exception if temporary database setup or independent SQL verification fails
+     */
     @Test
     void saveAlwaysCreatesNewRecord() throws Exception {
         var repo = new SQLiteBoardRepository(database());
@@ -48,7 +57,10 @@ class SQLiteBoardRepositoryTest {
         assertTrue(repo.load(999).isEmpty());
     }
 
-    /** Incomplete editor drafts round-trip without pretending to be playable. */
+    /**
+     * Incomplete editor drafts round-trip without pretending to be playable.
+     * @throws Exception if temporary database setup or independent SQL verification fails
+     */
     @Test
     void incompleteDraftRoundTripsAndEditorSavePreservesSnapshot() throws Exception {
         var editor = new BoardEditor(Board.draft(3, 7, List.of(), List.of(new Exit(PlayerType.A, Exit.Side.RIGHT, 1))));
@@ -61,7 +73,10 @@ class SQLiteBoardRepositoryTest {
         assertThrows(IllegalArgumentException.class, editor::playableBoard);
     }
 
-    /** A failure after board/vehicle inserts rolls back every row, preserving earlier saves. */
+    /**
+     * A failure after board/vehicle inserts rolls back every row, preserving earlier saves.
+     * @throws Exception if temporary database setup or independent SQL verification fails
+     */
     @Test
     void failedSaveRollsBackEntireTransaction() throws Exception {
         var repo = new SQLiteBoardRepository(database());
@@ -78,7 +93,10 @@ class SQLiteBoardRepositoryTest {
         }
     }
 
-    /** Every save connection enables foreign keys, and schema relationships cascade correctly. */
+    /**
+     * Every save connection enables foreign keys, and schema relationships cascade correctly.
+     * @throws Exception if temporary database setup or independent SQL verification fails
+     */
     @Test
     void foreignKeysEnabledAndChildRowsCascade() throws Exception {
         var repo = new SQLiteBoardRepository(database());
@@ -100,7 +118,10 @@ class SQLiteBoardRepositoryTest {
         }
     }
 
-    /** Corrupt stored placement cannot bypass board validation during loading. */
+    /**
+     * Corrupt stored placement cannot bypass board validation during loading.
+     * @throws Exception if temporary database setup or independent SQL verification fails
+     */
     @Test
     void invalidStoredLayoutIsRejected() throws Exception {
         var repo = new SQLiteBoardRepository(database());

@@ -19,13 +19,21 @@ import java.util.random.RandomGenerator;
 
 /** Console presentation and parsing with injected streams, layout and randomness. */
 public final class CommandInterface implements Game.Observer {
+    /** UTF-8 line reader; caller retains ownership of its underlying stream. */
     private final BufferedReader input;
+    /** UTF-8 auto-flushing writer; caller retains ownership of its underlying stream. */
     private final PrintWriter output;
+    /** Validated menu layout, separate from every runtime game snapshot. */
     private final BoardEditor editor;
+    /** Injected persistence abstraction used for listing, saving and loading layouts. */
     private final BoardRepository repository;
+    /** Injected stateless movement and successor rules. */
     private final GameEngine engine;
+    /** Injected bounded random source for uniform successor selection. */
     private final RandomGenerator random;
+    /** Injected JUL destination for application and game events. */
     private final Logger logger;
+    /** Whether EOF or a read failure has ended further console prompting. */
     private boolean inputEnded;
 
     /**
@@ -36,6 +44,7 @@ public final class CommandInterface implements Game.Observer {
      * @param engine rules engine
      * @param random machine random source
      * @param logger event logger
+     * @throws NullPointerException if any injected dependency is null
      */
     public CommandInterface(InputStream input, OutputStream output, Board board,
                             GameEngine engine, RandomGenerator random, Logger logger) {
@@ -51,6 +60,7 @@ public final class CommandInterface implements Game.Observer {
      * @param random machine random source
      * @param logger event logger
      * @param repository saved-layout storage
+     * @throws NullPointerException if any injected dependency is null
      */
     public CommandInterface(InputStream input, OutputStream output, Board board,
                             GameEngine engine, RandomGenerator random, Logger logger, BoardRepository repository) {
@@ -145,6 +155,7 @@ public final class CommandInterface implements Game.Observer {
      * Checks command arity before accessing token positions.
      * @param tokens split input
      * @param count exact expected count
+     * @throws IllegalArgumentException if the command has the wrong number of tokens
      */
     private static void requireTokens(String[] tokens, int count) {
         if (tokens.length != count) { throw new IllegalArgumentException("Incorrect number of values for " + tokens[0]); }
@@ -202,6 +213,7 @@ public final class CommandInterface implements Game.Observer {
      * Parses whole lines, retrying malformed input without advancing the game.
      * @param state current board
      * @return move request, or empty for MENU/EOF/read failure
+     * @throws NullPointerException if state is null
      */
     public Optional<Move> readHumanMove(GameState state) {
         Objects.requireNonNull(state, "state");

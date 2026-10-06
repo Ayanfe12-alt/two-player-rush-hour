@@ -6,7 +6,10 @@ import java.util.Optional;
 
 /** A player delegates selection to a strategy; ownership does not restrict vehicles. */
 public interface Player {
-    /** @return fixed player identity */
+    /**
+     * Returns fixed player identity.
+     * @return fixed player identity
+     */
     PlayerType type();
 
     /**

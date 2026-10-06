@@ -38,6 +38,8 @@ public final class GameState {
          * @param length positive cell count
          * @param orientation axis
          * @param type role
+         * @throws IllegalArgumentException if length is not positive
+         * @throws NullPointerException if id, orientation or type is null
          */
         public Placement {
             Objects.requireNonNull(id, "id");
@@ -47,14 +49,20 @@ public final class GameState {
         }
     }
 
+    /** Positive height retained by every snapshot. */
     private final int rows;
+    /** Positive width retained by every snapshot. */
     private final int columns;
+    /** Owned immutable identifier-to-placement map; occupancy is derived from these values. */
     private final Map<String, Placement> vehicles;
+    /** Immutable owner-to-exit assignments retained throughout gameplay. */
     private final Map<PlayerType, Exit> exits;
 
     /**
      * Captures an already validated initial layout.
      * @param board playable layout
+     * @throws IllegalArgumentException if board is an editor draft
+     * @throws NullPointerException if board is null
      */
     private GameState(Board board) {
         if (!board.isPlayable()) { throw new IllegalArgumentException("Start requires a playable board"); }
@@ -72,6 +80,8 @@ public final class GameState {
      * Derives a runtime placement only after complete movement validation.
      * @param original source snapshot
      * @param move engine-approved slide
+     * @throws IllegalArgumentException if the move is null, illegal or follows victory
+     * @throws NullPointerException if original is null
      */
     private GameState(GameState original, Move move) {
         if (!new GameEngine().isValidMove(original, move)) {
@@ -92,6 +102,8 @@ public final class GameState {
      * Starts a runtime snapshot, preserving the editor's stricter placement rules.
      * @param board playable starting layout
      * @return initial immutable game state
+     * @throws IllegalArgumentException if board is an editor draft rather than a playable layout
+     * @throws NullPointerException if board is null
      */
     public static GameState start(Board board) {
         return new GameState(Objects.requireNonNull(board, "board"));
@@ -101,19 +113,32 @@ public final class GameState {
      * Package transition used by the engine; validation cannot be bypassed.
      * @param move slide to validate and apply
      * @return new immutable snapshot
+     * @throws IllegalArgumentException if the move is null, illegal or follows victory
      */
     GameState afterMove(Move move) { return new GameState(this, move); }
 
-    /** @return row count */
+    /**
+     * Returns row count.
+     * @return row count
+     */
     public int rows() { return rows; }
 
-    /** @return column count */
+    /**
+     * Returns column count.
+     * @return column count
+     */
     public int columns() { return columns; }
 
-    /** @return unmodifiable current placements in identifier order */
+    /**
+     * Returns unmodifiable current placements in identifier order.
+     * @return unmodifiable current placements in identifier order
+     */
     public Map<String, Placement> vehicles() { return vehicles; }
 
-    /** @return immutable assigned exits in player order */
+    /**
+     * Returns immutable assigned exits in player order.
+     * @return immutable assigned exits in player order
+     */
     public Map<PlayerType, Exit> exits() { return exits; }
 
     /**
@@ -121,6 +146,7 @@ public final class GameState {
      * @param id vehicle identifier
      * @return immutable runtime placement
      * @throws IllegalArgumentException if the identifier does not exist
+     * @throws NullPointerException if id is null
      */
     public Placement vehicle(String id) {
         var v = vehicles.get(Objects.requireNonNull(id, "id"));
@@ -133,6 +159,7 @@ public final class GameState {
      * @param row in-board row
      * @param column in-board column
      * @return occupant, or empty for an empty cell
+     * @throws IllegalArgumentException if the queried coordinates are outside the board
      */
     public Optional<Placement> occupantAt(int row, int column) {
         if (row < 0 || row >= rows || column < 0 || column >= columns) {
@@ -143,7 +170,10 @@ public final class GameState {
                 && column < v.column() + (v.orientation() == Orientation.HORIZONTAL ? v.length() : 1)).findFirst();
     }
 
-    /** @return this safe immutable snapshot */
+    /**
+     * Returns this safe immutable snapshot.
+     * @return this safe immutable snapshot
+     */
     public GameState snapshot() { return this; }
 
     /**
@@ -194,11 +224,17 @@ public final class GameState {
                 && vehicles.equals(state.vehicles) && exits.equals(state.exits);
     }
 
-    /** @return value hash consistent with equality */
+    /**
+     * Returns value hash consistent with equality.
+     * @return value hash consistent with equality
+     */
     @Override
     public int hashCode() { return Objects.hash(rows, columns, vehicles, exits); }
 
-    /** @return deterministic rendering */
+    /**
+     * Returns deterministic rendering.
+     * @return deterministic rendering
+     */
     @Override
     public String toString() { return render(); }
 }

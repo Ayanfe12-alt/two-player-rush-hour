@@ -8,15 +8,20 @@ import java.util.Optional;
 
 /** Human Player A; move validity remains the engine's responsibility. */
 public final class HumanPlayer implements Player {
+    /** Injected move-selection behavior for this player. */
     private final HumanStrategy strategy;
 
     /**
      * Injects the human input strategy.
      * @param strategy input selection adapter
+     * @throws NullPointerException if strategy is null
      */
     public HumanPlayer(HumanStrategy strategy) { this.strategy = Objects.requireNonNull(strategy, "strategy"); }
 
-    /** @return Player A */
+    /**
+     * Returns Player A.
+     * @return Player A
+     */
     @Override
     public PlayerType type() { return PlayerType.A; }
 

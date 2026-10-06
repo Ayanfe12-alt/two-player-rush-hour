@@ -15,19 +15,38 @@ import org.junit.jupiter.api.Test;
 class CommandInterfaceTest {
     private final List<String> events = new ArrayList<>();
 
-    /** Runs UTF-8 scripted input with deterministic machine randomness. */
+    /**
+     * Runs UTF-8 scripted input with deterministic machine randomness.
+     * @param script newline-separated console input
+     * @return captured UTF-8 console output
+     */
     private String console(String script) {
         return console(new ByteArrayInputStream(script.getBytes(StandardCharsets.UTF_8)), DefaultBoard.create());
     }
 
-    /** Captures output and injected logs using a supplied starting layout. */
+    /**
+     * Captures output and injected logs using a supplied starting layout.
+     * @param input injected input stream or human move callback
+     * @param board validated starting layout
+     * @return captured UTF-8 console output
+     */
     private String console(InputStream input, Board board) {
         var output = new ByteArrayOutputStream();
         var logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);
         logger.addHandler(new Handler() {
+            /**
+             * Captures the game event for assertions.
+             * @param record log event to capture
+             */
             @Override public void publish(LogRecord record) { events.add(record.getMessage()); }
+            /**
+             * Requires no flushing because captured events are kept in memory.
+             */
             @Override public void flush() { }
+            /**
+             * Releases no resources because this handler owns none.
+             */
             @Override public void close() { }
         });
         new CommandInterface(input, output, board, new GameEngine(), new Random(42), logger).run();
@@ -105,6 +124,11 @@ class CommandInterfaceTest {
     @Test
     void inputReadFailureIsHandled() {
         String output = console(new InputStream() {
+            /**
+             * Simulates an input failure to verify graceful console recovery.
+             * @return no byte; the simulated read always throws an input exception
+             * @throws IOException if fixture setup, input/output or database access cannot complete
+             */
             @Override public int read() throws IOException { throw new IOException("test read failure"); }
         }, DefaultBoard.create());
         assertTrue(output.contains("Unable to read input"));

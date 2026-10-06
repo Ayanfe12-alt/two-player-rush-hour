@@ -44,7 +44,7 @@
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-javadoc-plugin</artifactId><version>3.11.2</version>
-        <configuration><doclint>all</doclint><failOnWarnings>true</failOnWarnings></configuration>
+        <configuration><show>private</show><doclint>all</doclint><failOnWarnings>true</failOnWarnings></configuration>
         <executions><execution><id>attach-javadoc</id><phase>package</phase><goals><goal>jar</goal></goals></execution></executions>
       </plugin>
       <plugin>

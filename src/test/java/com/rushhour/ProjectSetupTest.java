@@ -10,7 +10,10 @@ import org.junit.jupiter.api.Test;
 
 /** Checks the external dependency and resource wiring required by later stages. */
 class ProjectSetupTest {
-    /** Verifies that the SQLite JDBC driver connects and executes SQL. */
+    /**
+     * Verifies that the SQLite JDBC driver connects and executes SQL.
+     * @throws Exception if the required bundled resource or JDBC dependency cannot be read or queried
+     */
     @Test
     void sqliteDriverExecutesQuery() throws Exception {
         try (var connection = DriverManager.getConnection("jdbc:sqlite::memory:");
@@ -22,7 +25,10 @@ class ProjectSetupTest {
         }
     }
 
-    /** Verifies the runtime classpath includes the intended JUL configuration. */
+    /**
+     * Verifies the runtime classpath includes the intended JUL configuration.
+     * @throws Exception if the required bundled resource or JDBC dependency cannot be read or queried
+     */
     @Test
     void loggingConfigurationIsBundled() throws Exception {
         try (var input = Main.class.getResourceAsStream("/logging.properties")) {

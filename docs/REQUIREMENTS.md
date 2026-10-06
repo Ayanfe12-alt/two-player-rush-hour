@@ -1,9 +1,9 @@
 # Requirements checklist
 
 Source: the entire supplied handover, including technology, marking, class,
-schedule and deliverable tables. Checked items are implemented in stages 1–5;
-unchecked items remain planned. User scope overrides the handover's instructions
-to publish to GitHub and implement the full game immediately.
+schedule and deliverable tables. Stages 1–6 are complete and audited in
+FINAL_AUDIT.md. The sole deferred deliverable is GitHub publication, which the
+user explicitly prohibited without another instruction.
 
 ## Setup and delivery (sections 7, 15–18)
 
@@ -15,7 +15,7 @@ to publish to GitHub and implement the full game immediately.
 - [x] Verify the scaffold build; record actual results in VERIFICATION.md.
 - [x] Local commit recording setup and domain implementation; continue staged history.
 - [ ] GitHub repository and final push, only when explicitly authorized later.
-- [ ] Final playable deliverable and `mvn clean test` pass.
+- [x] Final playable deliverable and `mvn clean test` pass (171 cases, no failures/errors/skips).
 
 ## Model and gameplay (sections 1–3, 9–10)
 
@@ -61,8 +61,8 @@ to publish to GitHub and implement the full game immediately.
 - [x] VehicleFactory for validated creation and editor replacement (Factory); Board is a client.
 - [x] Startup logging and configurable JUL console handler.
 - [x] JUL game start, human/machine moves, invalid attempts, passes, winner/draw and game end.
-- [x] JavaDoc for every current production method, including private constructor.
-- [x] JavaDoc for every added production method and updated build/run/input/format documentation.
+- [x] JavaDoc for every declared production/test method and constructor: 275 declarations audited.
+- [x] Strict private-member JavaDoc generation; README covers commands, controls, rules, editor, TXT, SQLite, logs, OO/patterns, tests, assumptions and limitations.
 
 ## Testing (section 13)
 
@@ -70,7 +70,7 @@ to publish to GitHub and implement the full game immediately.
 - [x] Focused placement/value/snapshot tests: 69 domain cases, including parameterized inputs.
 - [x] Focused engine/strategy tests: 48 cases plus an exhaustive independent footprint oracle.
 - [x] Focused turn-controller and console-input tests (16 new cases).
-- [x] 35 editor, loader, SQLite and console integration cases using temporary databases.
+- [x] 36 editor, loader, SQLite and console integration cases using temporary databases.
 - [x] Immutable orientation and identity; placement overlap/bounds; hero/exit completeness.
 - [x] Failed editor replacement preserves original board; copied collections cannot mutate snapshots.
 - [x] Horizontal/vertical movement, wrong axis, immutable orientation.
@@ -84,10 +84,12 @@ to publish to GitHub and implement the full game immediately.
 - [x] Editor rejection preserves board; TXT fallback; SQLite exit-preserving round trip.
 - [x] Newly opened repository loads saved board; failed child inserts roll back whole save.
 - [x] Packaged editor/save/reopen/load smoke test across separate Java processes.
+- [x] Final executable smoke harness: 13 asserted scenarios, including independently queried SQLite values.
+- [x] Final Git hygiene review: build output, databases/journals, logs and IDE files untracked; no remote/push.
 
 ## All six marking categories (60 points)
 
-| Exact category | Points | Planned evidence | Stages |
+| Exact category | Points | Implementation evidence | Stages |
 | --- | ---: | --- | --- |
 | Git + Maven | 5 | Local staged history, pinned POM, tests/docs/fat JAR; GitHub only on instruction | 1, 6 |
 | Quality of OO implementation | 20 | Encapsulated model, immutable values, pure engine, separate UI/editor/storage/strategy | 2–6 |

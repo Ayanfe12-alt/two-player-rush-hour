@@ -6,7 +6,7 @@ implemented in stages 2–5, including turn flow, editor operations, loading and
 
 1. Model coordinates are zero-based: `(row, column)` starts at `(0, 0)` at the
    upper left; rows increase downwards and columns increase rightwards.
-   Console display and input will also be zero-based, with row and column labels
+   Console display and input are also zero-based, with row and column labels
    and prompts stating valid ranges. A 6 x 12 board accepts rows 0–5 and columns
    0–11. Text files and SQLite use the same convention. Vehicle position is its
    topmost cell for vertical vehicles or leftmost cell for horizontal vehicles.
@@ -39,7 +39,7 @@ implemented in stages 2–5, including turn flow, editor operations, loading and
   Length is a positive fixed integer, typically 2 or 3, that must fit when placed.
 - Editing may temporarily omit heroes/exits; starting a game requires exactly
   one hero and one assigned exit per player, with compatible orientations.
-- Stage 2 validates exit compatibility with both orientation and fixed lane:
+- Board validates exit compatibility with both orientation and fixed lane:
   a horizontal hero must already occupy the exit's row; a vertical hero must
   already occupy its column, because sliding cannot change that lane. Drafts
   also reject incompatibility when both the hero and its exit are present.
@@ -64,5 +64,6 @@ implemented in stages 2–5, including turn flow, editor operations, loading and
   console requires full validation before gameplay. Console loading opens saved
   layouts as editor drafts. Saving never resumes games.
 - No repetition draw rule or advanced AI is requested. Do not silently introduce
-  either. The staged plan replaces the handover's dated schedule; target delivery
-  remains 12 October 2026, subject to completing later stages.
+  either. The user-directed staged plan replaces the handover's dated schedule.
+  Implementation and final verification completed on 6 October 2026, before
+  the handover's 12 October target. GitHub publication awaits explicit instruction.

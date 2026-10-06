@@ -1,7 +1,7 @@
 # Staged implementation plan
 
-Stages 1–5 are implemented. The remaining stage documents the full handover
-requirements and should be implemented in subsequent requests.
+Stages 1–6 are complete. FINAL_AUDIT.md records the full handover review,
+actual test/build/smoke results, documentation checks and remaining limitations.
 Tests, JavaDoc and relevant logging accompany each stage rather than waiting
 until the last day. The handover's suggested 5–12 October schedule is planning
 context; this setup was requested on 6 October 2026.
@@ -13,7 +13,7 @@ context; this setup was requested on 6 October 2026.
 | 3 — Game engine | GameEngine movement validation, application, all moves and distinct states, exit traversal, winner | Axis and swept-path checks; both exit directions; partial/full departure; normal/wrong exit rejection; no mutation on failure | Correct gameplay; Quality of OO implementation; Tested correctness |
 | 4 — Turns and console | Game, Player/HumanPlayer/MachinePlayer; MoveSelectionStrategy, HumanStrategy, RandomMachineStrategy; CommandInterface | Human first; uniform random valid successor selection; vehicle/direction/distance input; shared access; owner victory; pass/draw; game event logs | Correct gameplay; Quality of OO implementation; Tested correctness; Strategy pattern |
 | 5 — Editor and persistence | BoardEditor; BoardLoader and default.txt; BoardRepository and SQLiteBoardRepository | All editor operations validated atomically; TXT fallback; SQL transaction and foreign keys; boards/vehicles/exits saved and reloaded; complete menu | Saving into relational DB; Quality of OO implementation; Tested correctness; Repository pattern |
-| 6 — Final verification | Expand/check approximately 25–40 focused rule tests, docs, logging, error handling and local history | clean test/verify; JavaDoc for every method; manual Human/Machine play; editor/save/load/fallback checks; source-visible three patterns | All six categories |
+| 6 — Final verification | Audit actual rules/tests, 31 focused core test methods plus supporting coverage, docs, logging, error handling and history | clean test, executable package, private JavaDoc; scripted Human/Machine play, editor/save/reopen/load/fallback; three visible patterns; final local commit | All six categories |
 
 ## Design responsibilities and dependency boundaries
 
@@ -49,11 +49,13 @@ create new records and return identifiers. Draft/playable mode is persisted;
 incomplete drafts require promotion before starting. Use
 prepared statements and try-with-resources. No gameplay SQL belongs in GameEngine.
 
-## Next stage
+## Final stage outcome
 
-Stage 6 reviews the complete application against the handover and final
-deliverables: tests/build, documentation, usability, error handling and local
-history. Functional implementation and stage-specific checks are complete.
+Stage 6 reviewed the complete application against all handover sections/tables.
+Final results: 171 passing JUnit cases, 13 executable smoke scenarios, strict
+private JavaDoc and complete README/checklist. A compiler audit found all 275
+declared main/test methods and constructors documented. The final local commit
+preserves actual stage history. See FINAL_AUDIT.md for evidence and limitations.
 Keep saved editor layouts separate from runtime snapshots; saves are levels,
 not suspended sessions.
 GitHub publication remains a separate, explicitly authorized action.

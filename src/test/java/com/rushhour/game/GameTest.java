@@ -20,13 +20,26 @@ class GameTest {
     GameTest() {
         logger.setUseParentHandlers(false);
         logger.addHandler(new Handler() {
+            /**
+             * Captures the game event for assertions.
+             * @param record log event to capture
+             */
             @Override public void publish(LogRecord record) { events.add(record.getMessage()); }
+            /**
+             * Requires no flushing because captured events are kept in memory.
+             */
             @Override public void flush() { }
+            /**
+             * Releases no resources because this handler owns none.
+             */
             @Override public void close() { }
         });
     }
 
-    /** Creates an open two-hero fixture. */
+    /**
+     * Creates an open two-hero fixture.
+     * @return open two-hero starting snapshot
+     */
     private GameState initial() {
         return GameState.start(Board.playable(2, 5, List.of(
                 VehicleFactory.create("A", 0, 0, 2, Orientation.HORIZONTAL, VehicleType.HERO_A),
@@ -34,7 +47,12 @@ class GameTest {
                 List.of(new Exit(PlayerType.A, Exit.Side.RIGHT, 0), new Exit(PlayerType.B, Exit.Side.LEFT, 1))));
     }
 
-    /** Wires controlled input and a test machine strategy. */
+    /**
+     * Wires controlled input and a test machine strategy.
+     * @param input injected input stream or human move callback
+     * @param machine controlled machine selection strategy
+     * @return controller with injected test players and observer
+     */
     private Game game(java.util.function.Function<GameState, Optional<Move>> input, MoveSelectionStrategy machine) {
         return new Game(engine, new HumanPlayer(new HumanStrategy(input)), new MachinePlayer(machine), observer, logger);
     }
@@ -50,6 +68,7 @@ class GameTest {
         assertEquals(0, calls.get());
         assertEquals(Game.Status.WON, result.status());
         assertEquals(PlayerType.A, result.winner().orElseThrow());
+        assertEquals(List.of(result), observer.results);
         assertEquals(List.of("Game started", "Human move: Move[vehicleId=A, direction=RIGHT, distance=5]",
                 "Winner: A", "Game ended"), events);
     }
@@ -107,6 +126,7 @@ class GameTest {
         assertEquals(Game.Status.DRAW, result.status());
         assertTrue(result.winner().isEmpty());
         assertEquals(blocked, result.state());
+        assertEquals(List.of(result), observer.results);
         assertTrue(events.contains("Draw: neither player has legal moves"));
         assertEquals("Game ended", events.get(events.size() - 1));
     }
@@ -118,6 +138,7 @@ class GameTest {
         var result = game(s -> Optional.empty(), s -> { fail("Cancelled game must stop"); return Optional.empty(); }).play(initial);
         assertEquals(Game.Status.CANCELLED, result.status());
         assertEquals(initial, result.state());
+        assertEquals(List.of(result), observer.results);
         assertTrue(observer.passes.isEmpty());
     }
 
@@ -143,11 +164,36 @@ class GameTest {
         private final List<PlayerType> turns = new ArrayList<>();
         private final List<PlayerType> movers = new ArrayList<>();
         private final List<PlayerType> passes = new ArrayList<>();
+        private final List<Game.Result> results = new ArrayList<>();
         private int invalid;
+        /**
+         * Records which player was prompted, including retries.
+         * @param state immutable current game snapshot
+         * @param player active or moving player identity
+         */
         @Override public void onTurn(GameState state, PlayerType player) { turns.add(player); }
+        /**
+         * Records the identity that performed the accepted move.
+         * @param player active or moving player identity
+         * @param move requested or observed slide
+         * @param state immutable current game snapshot
+         */
         @Override public void onMove(PlayerType player, Move move, GameState state) { movers.add(player); }
+        /**
+         * Counts rejected requests without treating them as completed turns.
+         * @param player active or moving player identity
+         * @param move requested or observed slide
+         */
         @Override public void onInvalidMove(PlayerType player, Move move) { invalid++; }
+        /**
+         * Records a forced pass for the blocked player.
+         * @param player active or moving player identity
+         */
         @Override public void onPass(PlayerType player) { passes.add(player); }
-        @Override public void onResult(Game.Result result) { }
+        /**
+         * Records the final outcome delivered to the presentation callback.
+         * @param result completed game outcome
+         */
+        @Override public void onResult(Game.Result result) { results.add(result); }
     }
 }

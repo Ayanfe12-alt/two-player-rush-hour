@@ -9,7 +9,10 @@ public final class DefaultBoard {
     /** Prevents instantiation of the layout provider. */
     private DefaultBoard() { }
 
-    /** @return a validated fresh immutable starting layout */
+    /**
+     * Returns a validated fresh immutable starting layout.
+     * @return a validated fresh immutable starting layout
+     */
     public static Board create() {
         return Board.playable(6, 12, List.of(
                 VehicleFactory.create("A", 1, 1, 2, Orientation.HORIZONTAL, VehicleType.HERO_A),

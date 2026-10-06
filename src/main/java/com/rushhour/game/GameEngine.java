@@ -22,6 +22,7 @@ public final class GameEngine {
      * @param state immutable runtime board
      * @param move request; null is invalid
      * @return whether the nonterminal state admits this move
+     * @throws NullPointerException if state is null
      */
     public boolean isValidMove(GameState state, Move move) {
         Objects.requireNonNull(state, "state");
@@ -53,6 +54,7 @@ public final class GameEngine {
      * @param direction requested direction
      * @param distance requested positive cell count
      * @return false for malformed values, unknown vehicles or illegal slides
+     * @throws NullPointerException if state is null
      */
     public boolean isValidMove(GameState state, String vehicleId, Direction direction, int distance) {
         Objects.requireNonNull(state, "state");
@@ -69,6 +71,7 @@ public final class GameEngine {
      * @param move slide request
      * @return independently immutable resulting board
      * @throws IllegalArgumentException if the move is invalid or the game is won
+     * @throws NullPointerException if state is null
      */
     public GameState moveVehicle(GameState state, Move move) {
         Objects.requireNonNull(state, "state");
@@ -81,6 +84,7 @@ public final class GameEngine {
      * Order is identifier, Direction enum order, then ascending distance.
      * @param state source board
      * @return unmodifiable exhaustive moves; empty when blocked or won
+     * @throws NullPointerException if state is null
      */
     public List<Move> getPossibleMoves(GameState state) {
         return List.copyOf(successors(state).values());
@@ -90,6 +94,7 @@ public final class GameEngine {
      * Enumerates distinct successors in the same order as getPossibleMoves.
      * @param state source board
      * @return unmodifiable immutable snapshots, including partial and full exits
+     * @throws NullPointerException if state is null
      */
     public List<GameState> getPossibleStates(GameState state) {
         return List.copyOf(successors(state).keySet());
@@ -99,6 +104,7 @@ public final class GameEngine {
      * Identifies the hero whose whole vehicle has crossed its assigned exit.
      * @param state runtime board
      * @return hero owner A or B, or empty before complete departure
+     * @throws NullPointerException if state is null
      */
     public Optional<PlayerType> checkWinner(GameState state) {
         Objects.requireNonNull(state, "state");
@@ -145,8 +151,12 @@ public final class GameEngine {
 
     /**
      * Builds exhaustive distinct outcomes and their representative moves.
+     * Stops each direction at its first blocker because longer slides share that
+     * blocked path. Distances are capped at the positive int range of Move so
+     * signed partial-exit anchors cannot cause an overflowing narrowing cast.
      * @param state source board
      * @return deterministic state-to-move map
+     * @throws NullPointerException if state is null
      */
     private Map<GameState, Move> successors(GameState state) {
         Objects.requireNonNull(state, "state");
@@ -156,7 +166,7 @@ public final class GameEngine {
             for (var direction : Direction.values()) {
                 if (v.orientation() != direction.orientation()) { continue; }
                 long maximum = maximumDistance(state, v, direction);
-                for (long distance = 1; distance <= maximum; distance++) {
+                for (long distance = 1; distance <= Math.min(maximum, Integer.MAX_VALUE); distance++) {
                     var move = new Move(v.id(), direction, (int) distance);
                     if (!isValidMove(state, move)) { break; }
                     results.putIfAbsent(state.afterMove(move), move);

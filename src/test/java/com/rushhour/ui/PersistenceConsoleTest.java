@@ -17,7 +17,12 @@ import org.junit.jupiter.api.io.TempDir;
 class PersistenceConsoleTest {
     @TempDir Path directory;
 
-    /** Runs a new console instance with a newly opened repository at the given file. */
+    /**
+     * Runs a new console instance with a newly opened repository at the given file.
+     * @param script newline-separated console input
+     * @param database temporary SQLite database path
+     * @return captured output from the scripted console session
+     */
     private String run(String script, Path database) {
         var output = new ByteArrayOutputStream();
         var logger = Logger.getAnonymousLogger(); logger.setUseParentHandlers(false);
@@ -27,7 +32,10 @@ class PersistenceConsoleTest {
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    /** Edits with rollback, saves, reopens the console, selects a board and wins using its new hero. */
+    /**
+     * Edits with rollback, saves, reopens the console, selects a board and wins using its new hero.
+     * @throws Exception if independent verification of the saved temporary database fails
+     */
     @Test
     void editSaveReopenSelectAndPlayLoadedLayout() throws Exception {
         Path database = directory.resolve("menu.db");
@@ -50,7 +58,10 @@ class PersistenceConsoleTest {
         assertFalse(reopened.contains("pending"));
     }
 
-    /** Draft completeness is checked before starting, while incomplete drafts can be saved. */
+    /**
+     * Draft completeness is checked before starting, while incomplete drafts can be saved.
+     * @throws Exception if independent verification of the saved temporary database fails
+     */
     @Test
     void incompleteDraftIsSavedButCannotStart() throws Exception {
         Path database = directory.resolve("draft.db");
@@ -92,7 +103,10 @@ class PersistenceConsoleTest {
         assertTrue(output.contains("Winner: Human (A)"));
     }
 
-    /** All editor syntax is usable to create a complete custom board from an empty draft. */
+    /**
+     * All editor syntax is usable to create a complete custom board from an empty draft.
+     * @throws Exception if independent verification of the saved temporary database fails
+     */
     @Test
     void newBoardAddHeroExitAndSaveCommandsAreWired() throws Exception {
         Path database = directory.resolve("new.db");

@@ -14,13 +14,18 @@ import java.util.TreeMap;
  * Immutable, validated editor layout. Drafts may lack heroes or exits; playable
  * layouts require both. Every editor update returns a fully validated new board.
  * Occupancy is derived from placements, with no independently mutable grid.
- * This stage does not apply gameplay moves or permit partially exited vehicles.
+ * Runtime slides and partially exited heroes are represented by GameState.
  */
 public final class Board {
+    /** Positive height retained by every snapshot. */
     private final int rows;
+    /** Positive width retained by every snapshot. */
     private final int columns;
+    /** Whether complete hero and exit validation was required for this layout. */
     private final boolean playable;
+    /** Owned immutable identifier-to-placement map; occupancy is derived from these values. */
     private final Map<String, Vehicle> vehicles;
+    /** Immutable owner-to-exit assignments retained throughout gameplay. */
     private final Map<PlayerType, Exit> exits;
 
     /**
@@ -30,6 +35,8 @@ public final class Board {
      * @param placements vehicle placements
      * @param openings assigned exits
      * @param playable whether both heroes and exits are required
+     * @throws IllegalArgumentException if invalid dimensions, duplicate identifiers/heroes/exits, overlapping or out-of-bounds placements, incompatible exits, or incomplete playable metadata
+     * @throws NullPointerException if any supplied collection or member is null
      */
     private Board(int rows, int columns, Collection<Vehicle> placements,
                   Collection<Exit> openings, boolean playable) {
@@ -99,6 +106,8 @@ public final class Board {
      * @param vehicles vehicle placements
      * @param exits optional assigned exits
      * @return validated immutable draft
+     * @throws IllegalArgumentException if any placement, identity, dimensions or exit assignment is invalid
+     * @throws NullPointerException if a collection or member is null
      */
     public static Board draft(int rows, int columns, Collection<Vehicle> vehicles, Collection<Exit> exits) {
         return new Board(rows, columns, vehicles, exits, false);
@@ -111,24 +120,41 @@ public final class Board {
      * @param vehicles placements including exactly one hero per player
      * @param exits exactly one compatible exit per player
      * @return validated immutable playable layout
+     * @throws IllegalArgumentException if the layout is invalid or lacks exactly one hero and compatible exit per player
+     * @throws NullPointerException if a collection or member is null
      */
     public static Board playable(int rows, int columns, Collection<Vehicle> vehicles, Collection<Exit> exits) {
         return new Board(rows, columns, vehicles, exits, true);
     }
 
-    /** @return positive row count */
+    /**
+     * Returns positive row count.
+     * @return positive row count
+     */
     public int rows() { return rows; }
 
-    /** @return positive column count */
+    /**
+     * Returns positive column count.
+     * @return positive column count
+     */
     public int columns() { return columns; }
 
-    /** @return true if constructed with complete playable validation */
+    /**
+     * Returns true if constructed with complete playable validation.
+     * @return true if constructed with complete playable validation
+     */
     public boolean isPlayable() { return playable; }
 
-    /** @return unmodifiable placements ordered lexicographically by identifier */
+    /**
+     * Returns unmodifiable placements ordered lexicographically by identifier.
+     * @return unmodifiable placements ordered lexicographically by identifier
+     */
     public Map<String, Vehicle> vehicles() { return vehicles; }
 
-    /** @return unmodifiable assigned exits ordered by player A then B */
+    /**
+     * Returns unmodifiable assigned exits ordered by player A then B.
+     * @return unmodifiable assigned exits ordered by player A then B
+     */
     public Map<PlayerType, Exit> exits() { return exits; }
 
     /**
@@ -136,6 +162,7 @@ public final class Board {
      * @param id vehicle identifier
      * @return matching immutable vehicle
      * @throws IllegalArgumentException if no such vehicle exists
+     * @throws NullPointerException if id is null
      */
     public Vehicle vehicle(String id) {
         var vehicle = vehicles.get(Objects.requireNonNull(id, "id"));
@@ -162,6 +189,8 @@ public final class Board {
      * Adds a new vehicle as an editor operation; existing identifiers are rejected.
      * @param vehicle candidate placement
      * @return validated new board preserving draft/playable mode
+     * @throws IllegalArgumentException if the identifier already exists or the resulting layout is invalid
+     * @throws NullPointerException if vehicle is null
      */
     public Board withVehicle(Vehicle vehicle) {
         Objects.requireNonNull(vehicle, "vehicle");
@@ -172,9 +201,11 @@ public final class Board {
 
     /**
      * Replaces an existing vehicle, validating the entire candidate before returning.
-     * This editor operation checks final placement, not a gameplay slide's path.
+     *  This editor operation checks final placement, not a gameplay slide's path.
      * @param replacement same identifier as an existing vehicle
      * @return validated new board preserving mode
+     * @throws IllegalArgumentException if the identifier is absent or the resulting layout is invalid
+     * @throws NullPointerException if replacement is null
      */
     public Board replaceVehicle(Vehicle replacement) {
         Objects.requireNonNull(replacement, "replacement");
@@ -190,6 +221,8 @@ public final class Board {
      * @param row new anchor row
      * @param column new anchor column
      * @return new editor snapshot, without path or turn validation
+     * @throws IllegalArgumentException if the identifier is absent or the proposed placement is invalid
+     * @throws NullPointerException if identifier is null
      */
     public Board repositionVehicle(String id, int row, int column) {
         return replaceVehicle(VehicleFactory.reposition(vehicle(id), row, column));
@@ -199,6 +232,8 @@ public final class Board {
      * Removes a vehicle; playable mode still requires both heroes.
      * @param id existing identifier
      * @return validated new board
+     * @throws IllegalArgumentException if the identifier is absent or removing it violates playable completeness
+     * @throws NullPointerException if identifier is null
      */
     public Board withoutVehicle(String id) {
         vehicle(id);
@@ -211,6 +246,8 @@ public final class Board {
      * Adds or replaces the assigned exit for one player.
      * @param exit candidate assigned exit
      * @return validated new board
+     * @throws IllegalArgumentException if the exit is out of range, shares an opening or is incompatible with its hero
+     * @throws NullPointerException if exit is null
      */
     public Board withExit(Exit exit) {
         Objects.requireNonNull(exit, "exit");
@@ -224,6 +261,8 @@ public final class Board {
      * Removes an assignment, permitting its absence only in draft mode.
      * @param player exit owner
      * @return validated new board
+     * @throws IllegalArgumentException if removal would make a playable layout incomplete
+     * @throws NullPointerException if player is null
      */
     public Board withoutExit(PlayerType player) {
         Objects.requireNonNull(player, "player");
@@ -233,17 +272,27 @@ public final class Board {
         return new Board(rows, columns, vehicles.values(), candidates.values(), playable);
     }
 
-    /** @return complete playable snapshot, or throws if this draft is incomplete */
+    /**
+     * Promotes a draft only after complete hero and exit validation.
+     * @return complete playable snapshot
+     * @throws IllegalArgumentException if the draft lacks either hero or its compatible exit
+     */
     public Board asPlayable() {
         return new Board(rows, columns, vehicles.values(), exits.values(), true);
     }
 
-    /** @return draft snapshot permitting subsequent removal of heroes or exits */
+    /**
+     * Returns draft snapshot permitting subsequent removal of heroes or exits.
+     * @return draft snapshot permitting subsequent removal of heroes or exits
+     */
     public Board asDraft() {
         return new Board(rows, columns, vehicles.values(), exits.values(), false);
     }
 
-    /** @return this immutable snapshot, safe to retain while deriving later boards */
+    /**
+     * Returns this immutable snapshot, safe to retain while deriving later boards.
+     * @return this immutable snapshot, safe to retain while deriving later boards
+     */
     public Board snapshot() { return this; }
 
     /**
@@ -289,6 +338,7 @@ public final class Board {
     /**
      * Validates fit using subtraction to avoid integer overflow on long vehicles.
      * @param vehicle placement to validate
+     * @throws IllegalArgumentException if the vehicle footprint extends outside the board
      */
     private void validateBounds(Vehicle vehicle) {
         if (vehicle.row() >= rows || vehicle.column() >= columns
@@ -339,11 +389,17 @@ public final class Board {
                 && playable == board.playable && vehicles.equals(board.vehicles) && exits.equals(board.exits);
     }
 
-    /** @return value hash consistent with equality */
+    /**
+     * Returns value hash consistent with equality.
+     * @return value hash consistent with equality
+     */
     @Override
     public int hashCode() { return Objects.hash(rows, columns, playable, vehicles, exits); }
 
-    /** @return the deterministic board rendering */
+    /**
+     * Returns the deterministic board rendering.
+     * @return the deterministic board rendering
+     */
     @Override
     public String toString() { return render(); }
 }

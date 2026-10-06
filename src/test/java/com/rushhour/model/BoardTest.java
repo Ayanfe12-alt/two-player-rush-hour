@@ -14,27 +14,48 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 /** Placement, snapshot and complete-layout validation tests. */
 class BoardTest {
-    /** Creates a neutral fixture placement. */
+    /**
+     * Creates a neutral fixture placement.
+     * @param id case-sensitive fixture vehicle identifier
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param column zero-based anchor or expected resulting column for this case
+     * @param length vehicle cell count under validation
+     * @param orientation immutable vehicle axis
+     * @return immutable neutral fixture vehicle
+     */
     private Vehicle normal(String id, int row, int column, int length, Orientation orientation) {
         return VehicleFactory.create(id, row, column, length, orientation, NORMAL);
     }
 
-    /** Creates an empty draft fixture. */
+    /**
+     * Creates an empty draft fixture.
+     * @return empty validated editor draft
+     */
     private Board empty() { return Board.draft(6, 12, List.of(), List.of()); }
 
-    /** Creates two compatible hero fixtures. */
+    /**
+     * Creates two compatible hero fixtures.
+     * @return two compatible hero placements
+     */
     private List<Vehicle> heroes() {
         return List.of(VehicleFactory.create("A", 1, 1, 2, HORIZONTAL, HERO_A),
                 VehicleFactory.create("B", 3, 5, 3, VERTICAL, HERO_B));
     }
 
-    /** Creates matching exit fixtures. */
+    /**
+     * Creates matching exit fixtures.
+     * @return assigned compatible openings for both heroes
+     */
     private List<Exit> exits() {
         return List.of(new Exit(PlayerType.A, Exit.Side.RIGHT, 1),
                 new Exit(PlayerType.B, Exit.Side.BOTTOM, 5));
     }
 
-    /** Rejects invalid board dimensions. */
+    /**
+     * Rejects invalid board dimensions.
+     * @param rows board row count under validation
+     * @param columns board column count under validation
+     */
     @ParameterizedTest
     @CsvSource({"0,12", "6,0", "-1,12", "6,-1"})
     void dimensionsMustBePositive(int rows, int columns) {
@@ -60,7 +81,13 @@ class BoardTest {
         assertEquals("X", board.occupantAt(0, 0).orElseThrow().id());
     }
 
-    /** Rejects positive anchors or extents beyond each boundary, including overflow. */
+    /**
+     * Rejects positive anchors or extents beyond each boundary, including overflow.
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param column zero-based anchor or expected resulting column for this case
+     * @param length vehicle cell count under validation
+     * @param axis vehicle axis for this movement case
+     */
     @ParameterizedTest
     @CsvSource({"6,0,1,HORIZONTAL", "0,12,1,VERTICAL", "5,11,2,HORIZONTAL",
             "5,11,2,VERTICAL", "0,1,2147483647,HORIZONTAL", "1,0,2147483647,VERTICAL"})
@@ -85,7 +112,13 @@ class BoardTest {
         assertEquals(vehicle, board.occupantAt(0, Integer.MAX_VALUE - 1).orElseThrow());
     }
 
-    /** Rejects collisions for parallel and crossing vehicles. */
+    /**
+     * Rejects collisions for parallel and crossing vehicles.
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param column zero-based anchor or expected resulting column for this case
+     * @param length vehicle cell count under validation
+     * @param axis vehicle axis for this movement case
+     */
     @ParameterizedTest
     @CsvSource({"0,1,2,HORIZONTAL", "0,1,3,VERTICAL", "0,0,1,VERTICAL"})
     void overlapsRejected(int row, int column, int length, Orientation axis) {
@@ -199,7 +232,10 @@ class BoardTest {
         assertFalse(completeDraft.asPlayable().asDraft().isPlayable());
     }
 
-    /** Duplicate hero assignments are invalid even in editor drafts. */
+    /**
+     * Duplicate hero assignments are invalid even in editor drafts.
+     * @param role hero role under uniqueness validation
+     */
     @ParameterizedTest
     @EnumSource(value = VehicleType.class, names = {"HERO_A", "HERO_B"})
     void duplicateHeroRolesRejected(VehicleType role) {
@@ -220,7 +256,10 @@ class BoardTest {
         assertTrue(board.asDraft().withoutVehicle("A").withoutExit(PlayerType.A).vehicle("B") != null);
     }
 
-    /** All boundary sides accept an appropriately oriented hero in its fixed lane. */
+    /**
+     * All boundary sides accept an appropriately oriented hero in its fixed lane.
+     * @param side assigned boundary side
+     */
     @ParameterizedTest
     @EnumSource(Exit.Side.class)
     void allExitSidesSupported(Exit.Side side) {
@@ -232,7 +271,11 @@ class BoardTest {
         assertTrue(board.isPlayable());
     }
 
-    /** Range checks use rows on horizontal exits and columns on vertical exits. */
+    /**
+     * Range checks use rows on horizontal exits and columns on vertical exits.
+     * @param side assigned boundary side
+     * @param index zero-based exit lane or controlled random selection index
+     */
     @ParameterizedTest
     @CsvSource({"LEFT,6", "RIGHT,6", "TOP,12", "BOTTOM,12"})
     void exitBoundaryIndexRejected(Exit.Side side, int index) {
@@ -270,7 +313,11 @@ class BoardTest {
                 List.of(new Exit(PlayerType.A, Exit.Side.LEFT, 1), new Exit(PlayerType.B, Exit.Side.LEFT, 1))));
     }
 
-    /** Occupancy queries require an in-board coordinate. */
+    /**
+     * Occupancy queries require an in-board coordinate.
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param column zero-based anchor or expected resulting column for this case
+     */
     @ParameterizedTest
     @CsvSource({"-1,0", "0,-1", "6,0", "0,12"})
     void cellQueriesRejectOutOfBounds(int row, int column) {

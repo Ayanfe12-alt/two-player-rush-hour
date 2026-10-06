@@ -21,6 +21,7 @@ public record Exit(PlayerType player, Side side, int index) {
         /** Bottom boundary; vertical hero required. */
         BOTTOM(Orientation.VERTICAL);
 
+        /** Fixed axis compatible with this direction or boundary. */
         private final Orientation orientation;
 
         /**
@@ -29,7 +30,10 @@ public record Exit(PlayerType player, Side side, int index) {
          */
         Side(Orientation orientation) { this.orientation = orientation; }
 
-        /** @return compatible vehicle axis */
+        /**
+         * Returns compatible vehicle axis.
+         * @return compatible vehicle axis
+         */
         public Orientation orientation() { return orientation; }
     }
 

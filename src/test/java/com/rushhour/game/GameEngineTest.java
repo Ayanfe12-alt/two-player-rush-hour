@@ -19,12 +19,24 @@ import org.junit.jupiter.params.provider.EnumSource;
 class GameEngineTest {
     private final GameEngine engine = new GameEngine();
 
-    /** Creates a neutral placement fixture. */
+    /**
+     * Creates a neutral placement fixture.
+     * @param id case-sensitive fixture vehicle identifier
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param col zero-based anchor column or expected column displacement for this case
+     * @param length vehicle cell count under validation
+     * @param axis vehicle axis for this movement case
+     * @return immutable neutral fixture vehicle
+     */
     private Vehicle normal(String id, int row, int col, int length, Orientation axis) {
         return VehicleFactory.create(id, row, col, length, axis, NORMAL);
     }
 
-    /** Creates a board with isolated heroes and supplied neutral placements. */
+    /**
+     * Creates a board with isolated heroes and supplied neutral placements.
+     * @param extras additional neutral vehicles placed in the fixture
+     * @return playable immutable movement fixture
+     */
     private GameState state(Vehicle... extras) {
         var vehicles = new ArrayList<>(List.of(
                 VehicleFactory.create("A", 0, 0, 2, HORIZONTAL, HERO_A),
@@ -34,7 +46,12 @@ class GameEngineTest {
                 new Exit(PlayerType.A, Exit.Side.RIGHT, 0), new Exit(PlayerType.B, Exit.Side.LEFT, 5))));
     }
 
-    /** Creates an assigned hero fixture for any side and either owner. */
+    /**
+     * Creates an assigned hero fixture for any side and either owner.
+     * @param owner hero owner whose exit is being exercised
+     * @param side assigned boundary side
+     * @return fixture with the selected hero aligned to the requested exit
+     */
     private GameState exiting(PlayerType owner, Exit.Side side) {
         var axis = side.orientation();
         var targetType = owner == PlayerType.A ? HERO_A : HERO_B;
@@ -46,7 +63,14 @@ class GameEngineTest {
                 List.of(new Exit(owner, side, 2), new Exit(otherOwner, Exit.Side.RIGHT, 5))));
     }
 
-    /** Both axes support unit and long slides in both directions. */
+    /**
+     * Both axes support unit and long slides in both directions.
+     * @param axis vehicle axis for this movement case
+     * @param direction requested slide direction
+     * @param distance requested slide distance in cells
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param col zero-based anchor column or expected column displacement for this case
+     */
     @ParameterizedTest
     @CsvSource({"HORIZONTAL,LEFT,1,2,1", "HORIZONTAL,RIGHT,4,2,6",
             "VERTICAL,UP,2,0,2", "VERTICAL,DOWN,2,4,2"})
@@ -67,7 +91,11 @@ class GameEngineTest {
         assertEquals(2, old.vehicle("X").column());
     }
 
-    /** Vehicles cannot change axis, even when destination cells are empty. */
+    /**
+     * Vehicles cannot change axis, even when destination cells are empty.
+     * @param axis vehicle axis for this movement case
+     * @param direction requested slide direction
+     */
     @ParameterizedTest
     @CsvSource({"HORIZONTAL,UP", "HORIZONTAL,DOWN", "VERTICAL,LEFT", "VERTICAL,RIGHT"})
     void perpendicularSlidesAreRejected(Orientation axis, Direction direction) {
@@ -78,7 +106,16 @@ class GameEngineTest {
         assertEquals(axis, old.vehicle("X").orientation());
     }
 
-    /** Every swept cell is checked even when a far destination is clear. */
+    /**
+     * Every swept cell is checked even when a far destination is clear.
+     * @param axis vehicle axis for this movement case
+     * @param direction requested slide direction
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param col zero-based anchor column or expected column displacement for this case
+     * @param blockerRow blocking vehicle anchor row
+     * @param blockerCol blocking vehicle anchor column
+     * @param distance requested slide distance in cells
+     */
     @ParameterizedTest
     @CsvSource({"HORIZONTAL,RIGHT,2,0,2,3,4", "HORIZONTAL,LEFT,2,6,2,4,4",
             "VERTICAL,DOWN,0,3,3,3,4", "VERTICAL,UP,4,3,2,3,4"})
@@ -104,7 +141,12 @@ class GameEngineTest {
         assertFalse(engine.isValidMove(source, new Move("X", Direction.RIGHT, 4)));
     }
 
-    /** Ordinary vehicles may end at a boundary but cannot cross it. */
+    /**
+     * Ordinary vehicles may end at a boundary but cannot cross it.
+     * @param axis vehicle axis for this movement case
+     * @param direction requested slide direction
+     * @param legalDistance furthest legal in-board slide
+     */
     @ParameterizedTest
     @CsvSource({"HORIZONTAL,LEFT,2", "HORIZONTAL,RIGHT,4", "VERTICAL,UP,2", "VERTICAL,DOWN,2"})
     void neutralsStayInsideAllBoundaries(Orientation axis, Direction direction, int legalDistance) {
@@ -131,7 +173,11 @@ class GameEngineTest {
         assertThrows(IllegalArgumentException.class, () -> new Move("A", Direction.RIGHT, -2));
     }
 
-    /** Complete departure alone wins on each boundary, for both heroes. */
+    /**
+     * Complete departure alone wins on each boundary, for both heroes.
+     * @param owner hero owner whose exit is being exercised
+     * @param side assigned boundary side
+     */
     @ParameterizedTest
     @CsvSource({"A,LEFT", "A,RIGHT", "A,TOP", "A,BOTTOM",
             "B,LEFT", "B,RIGHT", "B,TOP", "B,BOTTOM"})
@@ -159,7 +205,10 @@ class GameEngineTest {
         assertThrows(IllegalArgumentException.class, () -> engine.moveVehicle(won, new Move("other", Direction.RIGHT, 1)));
     }
 
-    /** Partially exited heroes may retreat inside along their immutable axis. */
+    /**
+     * Partially exited heroes may retreat inside along their immutable axis.
+     * @param side assigned boundary side
+     */
     @ParameterizedTest
     @EnumSource(Exit.Side.class)
     void partialHeroCanReturnThroughItsOwnOpening(Exit.Side side) {
@@ -173,7 +222,10 @@ class GameEngineTest {
         assertFalse(engine.isValidMove(partial, new Move("target", back, 6)));
     }
 
-    /** The assigned lane blocks crossing the opposite side for every hero axis. */
+    /**
+     * The assigned lane blocks crossing the opposite side for every hero axis.
+     * @param side assigned boundary side
+     */
     @ParameterizedTest
     @EnumSource(Exit.Side.class)
     void wrongBoundaryDoesNotExitOrWin(Exit.Side side) {
@@ -246,7 +298,10 @@ class GameEngineTest {
         assertEquals(1, successors.stream().filter(s -> engine.checkWinner(s).equals(java.util.Optional.of(PlayerType.B))).count());
     }
 
-    /** Creates a small catalog with cross-axis blockers and both exit directions. */
+    /**
+     * Creates a small catalog with cross-axis blockers and both exit directions.
+     * @return independently specified fixture with both blocked and movable vehicles
+     */
     private GameState catalogFixture() {
         return GameState.start(Board.playable(4, 5, List.of(
                 VehicleFactory.create("A", 0, 1, 2, HORIZONTAL, HERO_A),
@@ -289,7 +344,12 @@ class GameEngineTest {
         }
     }
 
-    /** Independently checks every occupied footprint after every unit step. */
+    /**
+     * Independently checks every occupied footprint after every unit step.
+     * @param state immutable current game snapshot
+     * @param move requested or observed slide
+     * @return whether independent cell-by-cell simulation accepts the move
+     */
     private boolean oracleAccepts(GameState state, Move move) {
         for (var placement : state.vehicles().values()) {
             if (placement.type().owner().isPresent()) {

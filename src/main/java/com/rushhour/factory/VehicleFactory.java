@@ -19,6 +19,8 @@ public final class VehicleFactory {
      * @param orientation immutable axis
      * @param type role
      * @return intrinsically valid immutable vehicle
+     * @throws IllegalArgumentException if identifier, position or length is invalid
+     * @throws NullPointerException if a reference attribute is null
      */
     public static Vehicle create(String id, int row, int column, int length,
                                  Orientation orientation, VehicleType type) {
@@ -27,11 +29,13 @@ public final class VehicleFactory {
 
     /**
      * Creates a repositioned value while preserving identity, length, axis and role.
-     * This is an editor placement operation, not a gameplay move or path check.
+     *  This is an editor placement operation, not a gameplay move or path check.
      * @param original original placement
      * @param row new anchor row
      * @param column new anchor column
      * @return immutable replacement to validate through Board.replaceVehicle
+     * @throws IllegalArgumentException if an anchor coordinate is negative
+     * @throws NullPointerException if original is null
      */
     public static Vehicle reposition(Vehicle original, int row, int column) {
         Objects.requireNonNull(original, "original");
@@ -47,6 +51,8 @@ public final class VehicleFactory {
      * @param orientation replacement axis
      * @param type replacement role
      * @return replacement to validate through Board.replaceVehicle
+     * @throws IllegalArgumentException if position or length is invalid
+     * @throws NullPointerException if original, orientation or type is null
      */
     public static Vehicle replacement(Vehicle original, int row, int column, int length,
                                       Orientation orientation, VehicleType type) {

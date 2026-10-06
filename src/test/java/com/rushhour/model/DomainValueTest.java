@@ -10,7 +10,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Intrinsic value validation and factory contracts, independent of any board. */
 class DomainValueTest {
-    /** Rejects identifiers unsuitable for unambiguous console tokens. */
+    /**
+     * Rejects identifiers unsuitable for unambiguous console tokens.
+     * @param id case-sensitive fixture vehicle identifier
+     */
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "A B", " A", ".", "A\nB"})
     void identifiersMustBeUnambiguous(String id) {
@@ -19,7 +22,10 @@ class DomainValueTest {
         assertThrows(IllegalArgumentException.class, () -> new Move(id, Direction.RIGHT, 1));
     }
 
-    /** Rejects zero and negative vehicle lengths. */
+    /**
+     * Rejects zero and negative vehicle lengths.
+     * @param length vehicle cell count under validation
+     */
     @ParameterizedTest
     @ValueSource(ints = {0, -1, Integer.MIN_VALUE})
     void lengthMustBePositive(int length) {
@@ -27,7 +33,11 @@ class DomainValueTest {
                 Orientation.HORIZONTAL, VehicleType.NORMAL));
     }
 
-    /** Initial vehicle anchors cannot be negative. */
+    /**
+     * Initial vehicle anchors cannot be negative.
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param column zero-based anchor or expected resulting column for this case
+     */
     @ParameterizedTest
     @CsvSource({"-1,0", "0,-1"})
     void positionMustBeNonnegative(int row, int column) {
@@ -68,7 +78,10 @@ class DomainValueTest {
         assertTrue(java.util.Arrays.stream(Vehicle.class.getMethods()).noneMatch(m -> m.getName().startsWith("set")));
     }
 
-    /** Move requests reject zero or negative distances. */
+    /**
+     * Move requests reject zero or negative distances.
+     * @param distance requested slide distance in cells
+     */
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
     void moveDistanceMustBePositive(int distance) {
@@ -86,7 +99,13 @@ class DomainValueTest {
         assertThrows(NullPointerException.class, () -> new Move("A", null, 1));
     }
 
-    /** Direction vectors and axes follow screen coordinates. */
+    /**
+     * Direction vectors and axes follow screen coordinates.
+     * @param direction requested slide direction
+     * @param axis vehicle axis for this movement case
+     * @param row zero-based anchor or expected resulting row for this case
+     * @param col zero-based anchor column or expected column displacement for this case
+     */
     @ParameterizedTest
     @CsvSource({"UP,VERTICAL,-1,0", "DOWN,VERTICAL,1,0", "LEFT,HORIZONTAL,0,-1", "RIGHT,HORIZONTAL,0,1"})
     void directionDefinesCorrectAxisAndDelta(Direction direction, Orientation axis, int row, int col) {

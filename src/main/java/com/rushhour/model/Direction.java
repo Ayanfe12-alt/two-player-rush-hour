@@ -11,8 +11,11 @@ public enum Direction {
     /** Increasing column. */
     RIGHT(Orientation.HORIZONTAL, 0, 1);
 
+    /** Fixed axis compatible with this direction or boundary. */
     private final Orientation orientation;
+    /** Signed row displacement for one cell of travel. */
     private final int rowDelta;
+    /** Signed column displacement for one cell of travel. */
     private final int columnDelta;
 
     /**
@@ -27,12 +30,21 @@ public enum Direction {
         this.columnDelta = columnDelta;
     }
 
-    /** @return the allowed vehicle axis */
+    /**
+     * Returns the allowed vehicle axis.
+     * @return the allowed vehicle axis
+     */
     public Orientation orientation() { return orientation; }
 
-    /** @return row displacement for one cell */
+    /**
+     * Returns row displacement for one cell.
+     * @return row displacement for one cell
+     */
     public int rowDelta() { return rowDelta; }
 
-    /** @return column displacement for one cell */
+    /**
+     * Returns column displacement for one cell.
+     * @return column displacement for one cell
+     */
     public int columnDelta() { return columnDelta; }
 }

@@ -14,10 +14,12 @@ public final class BoardLoader {
     public BoardLoader() { }
 
     /**
-     * Parses a UTF-8 file into a complete playable board.
+     * Parses a UTF-8 file into a complete playable board, accepting an optional
+     * leading byte-order mark produced by some text editors.
      * @param path level file
      * @return validated playable layout
      * @throws IOException if file I/O or level syntax/validation fails
+     * @throws NullPointerException if path is null
      */
     public Board load(Path path) throws IOException {
         var lines = Files.readAllLines(Objects.requireNonNull(path, "path"), StandardCharsets.UTF_8);
@@ -30,6 +32,7 @@ public final class BoardLoader {
         try {
             for (String raw : lines) {
                 number++;
+                if (number == 1 && raw.startsWith("\uFEFF")) { raw = raw.substring(1); }
                 String line = raw.split("#", 2)[0].strip();
                 if (line.isEmpty()) { continue; }
                 String[] tokens = line.split("\\s+");
@@ -67,6 +70,7 @@ public final class BoardLoader {
      * @param path requested file
      * @param message destination for failure explanation
      * @return loaded level or validated default
+     * @throws NullPointerException if path or message is null
      */
     public Board loadOrDefault(Path path, Consumer<String> message) {
         Objects.requireNonNull(message, "message");
@@ -81,6 +85,8 @@ public final class BoardLoader {
      * Parses the exact handover orientation tokens.
      * @param token H or V
      * @return corresponding immutable axis
+     * @throws IllegalArgumentException if token is neither H nor V
+     * @throws NullPointerException if token is null
      */
     public static Orientation parseOrientation(String token) {
         return switch (token) { case "H" -> Orientation.HORIZONTAL; case "V" -> Orientation.VERTICAL;

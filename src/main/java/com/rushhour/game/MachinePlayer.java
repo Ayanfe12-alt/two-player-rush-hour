@@ -8,15 +8,20 @@ import java.util.Optional;
 
 /** Machine Player B; production wiring supplies the uniform random strategy. */
 public final class MachinePlayer implements Player {
+    /** Injected move-selection behavior for this player. */
     private final MoveSelectionStrategy strategy;
 
     /**
      * Injects move selection, allowing deterministic controller tests.
      * @param strategy machine selection strategy
+     * @throws NullPointerException if strategy is null
      */
     public MachinePlayer(MoveSelectionStrategy strategy) { this.strategy = Objects.requireNonNull(strategy, "strategy"); }
 
-    /** @return Player B */
+    /**
+     * Returns Player B.
+     * @return Player B
+     */
     @Override
     public PlayerType type() { return PlayerType.B; }
 

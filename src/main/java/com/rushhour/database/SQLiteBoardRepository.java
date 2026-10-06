@@ -8,11 +8,13 @@ import java.util.*;
 
 /** SQLite Repository using per-operation connections, prepared SQL and transactions. */
 public final class SQLiteBoardRepository implements BoardRepository {
+    /** SQLite JDBC URL; each operation opens and closes its own connection. */
     private final String url;
 
     /**
      * Stores the file location; connections/schema initialization are deferred to operations.
      * @param file local SQLite file; its parent directory must already exist
+     * @throws NullPointerException if file is null
      */
     public SQLiteBoardRepository(Path file) {
         url = "jdbc:sqlite:" + Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
@@ -52,6 +54,8 @@ public final class SQLiteBoardRepository implements BoardRepository {
      * @param board validated immutable layout
      * @return new identifier
      * @throws SQLException if the transaction fails
+     * @throws IllegalArgumentException if name is null or blank
+     * @throws NullPointerException if board is null
      */
     @Override
     public long save(String name, Board board) throws SQLException {

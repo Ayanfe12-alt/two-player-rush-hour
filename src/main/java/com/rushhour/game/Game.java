@@ -30,6 +30,8 @@ public final class Game {
          * @param state final snapshot
          * @param status outcome
          * @param winner optional owner
+         * @throws IllegalArgumentException if winner presence does not match WON status
+         * @throws NullPointerException if state, status or winner is null
          */
         public Result {
             Objects.requireNonNull(state, "state");
@@ -78,10 +80,15 @@ public final class Game {
         void onResult(Result result);
     }
 
+    /** Injected stateless movement and successor rules. */
     private final GameEngine engine;
+    /** Player A, whose input is requested first. */
     private final HumanPlayer human;
+    /** Player B, whose selections follow valid nonterminal human turns. */
     private final MachinePlayer machine;
+    /** Injected presentation callbacks, keeping turn flow independent of streams. */
     private final Observer observer;
+    /** Injected JUL destination for application and game events. */
     private final Logger logger;
 
     /**
@@ -91,6 +98,7 @@ public final class Game {
      * @param machine Player B
      * @param observer presentation callbacks
      * @param logger game event logger
+     * @throws NullPointerException if any injected dependency is null
      */
     public Game(GameEngine engine, HumanPlayer human, MachinePlayer machine, Observer observer, Logger logger) {
         this.engine = Objects.requireNonNull(engine, "engine");
@@ -105,6 +113,9 @@ public final class Game {
      * checked before changing turns. Consecutive forced passes produce a draw.
      * @param initial immutable starting state
      * @return final outcome
+     * @throws NullPointerException if initial is null
+     * @throws IllegalStateException if an injected machine strategy returns no move
+     *         on a movable board or selects an illegal move
      */
     public Result play(GameState initial) {
         var state = Objects.requireNonNull(initial, "initial");

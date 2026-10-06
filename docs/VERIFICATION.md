@@ -1,5 +1,33 @@
 # Stage verification
 
+## Stage 6 — Final audit
+
+On 6 October 2026, the complete handover, source and tests were audited.
+`clean test`, executable-JAR `package`, and standalone `javadoc:javadoc` all
+passed using Java 17.0.20.1 and Maven 3.9.9 with the workspace-local cache.
+Final JUnit results: **171 cases, 0 failures, 0 errors, 0 skipped** across
+103 test methods, including 31 core rules/strategy/turn methods. All 275
+declared main/test methods and constructors passed the compiler-based JavaDoc
+completeness audit. Strict private-member JavaDoc passed after documenting the
+fields it exposed, with no documentation warnings.
+
+The packaged JAR passed **13 asserted smoke scenarios** via
+`scripts/smoke_test.py`, including gameplay/invalid-input recovery, machine
+turns, both winners, blocked draw, editor rollback, save/new-process reload,
+TXT loading/fallback/BOM, database-error honesty and EOF. Independent SQL
+assertions verified the saved edited values. The temporary transcript directory
+is printed by the harness and retained outside the repository.
+
+Git review found no tracked database/journal/log/build/IDE output, verified
+ignore patterns and diff whitespace, and confirmed no remote. Existing stage
+history is preserved with a final local audit commit. No push occurred.
+No final required check remains environment-blocked. Mac/Linux and a separate
+manual interactive session were not run; GitHub publication is deferred by
+explicit user instruction. FINAL_AUDIT.md contains the complete per-requirement
+evidence, exact commands and limitations. Earlier sections below are historical
+stage reports; their pending-feature/uncommitted notes do not describe the
+final project.
+
 ## Stage 5 — Editor, TXT levels and SQLite
 
 Verified on 6 October 2026 using Java 17, Maven 3.9.9 and the workspace cache.

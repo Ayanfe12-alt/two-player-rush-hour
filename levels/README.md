@@ -1,6 +1,6 @@
 # TXT level format
 
-UTF-8, one record per line, zero-based coordinates. Blank lines and `#` comments
+UTF-8 (optional leading BOM), one record per line, zero-based coordinates. Blank lines and `#` comments
 (including end-of-line comments) are ignored. Tokens are case-sensitive.
 
 The first non-comment record is `rows columns`, both positive integers.

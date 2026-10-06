@@ -9,35 +9,49 @@ import java.util.Objects;
 
 /** Owns the current immutable draft; assignment occurs only after validation succeeds. */
 public final class BoardEditor {
+    /** Current validated immutable editor snapshot, replaced only after a successful edit. */
     private Board draft;
 
     /**
      * Starts editing a valid layout without requiring completeness.
      * @param initial initial draft or playable board
+     * @throws NullPointerException if initial is null
      */
     public BoardEditor(Board initial) { draft = Objects.requireNonNull(initial, "initial").asDraft(); }
 
-    /** @return safe immutable current draft */
+    /**
+     * Returns safe immutable current draft.
+     * @return safe immutable current draft
+     */
     public Board snapshot() { return draft; }
 
-    /** @return completely validated playable layout, or throws for an incomplete draft */
+    /**
+     * Validates both hero and exit assignments before starting gameplay.
+     * @return complete playable layout independent of subsequent edits
+     * @throws IllegalArgumentException if the draft lacks either hero or its compatible exit
+     */
     public Board playableBoard() { return draft.asPlayable(); }
 
     /**
      * Replaces the draft with an already validated immutable layout.
      * @param board loaded layout
+     * @throws NullPointerException if board is null
      */
     public void replaceBoard(Board board) { draft = Objects.requireNonNull(board, "board").asDraft(); }
 
     /**
      * Adds a placement atomically.
      * @param vehicle candidate vehicle
+     * @throws IllegalArgumentException if identity, overlap, bounds or hero/exit validation rejects the candidate
+     * @throws NullPointerException if vehicle is null
      */
     public void addVehicle(Vehicle vehicle) { draft = draft.withVehicle(vehicle); }
 
     /**
      * Removes an existing vehicle atomically.
      * @param id identifier
+     * @throws IllegalArgumentException if the identifier is absent
+     * @throws NullPointerException if identifier is null
      */
     public void removeVehicle(String id) { draft = draft.withoutVehicle(id); }
 
@@ -46,6 +60,8 @@ public final class BoardEditor {
      * @param id identifier
      * @param row new anchor row
      * @param column new anchor column
+     * @throws IllegalArgumentException if the identifier is absent or the replacement violates bounds, overlap or exit alignment
+     * @throws NullPointerException if identifier is null
      */
     public void changePosition(String id, int row, int column) { draft = draft.repositionVehicle(id, row, column); }
 
@@ -53,6 +69,8 @@ public final class BoardEditor {
      * Replaces a vehicle with a new fixed length and validates the candidate.
      * @param id identifier
      * @param length positive cell count
+     * @throws IllegalArgumentException if the identifier is absent, length is nonpositive or the footprint is invalid
+     * @throws NullPointerException if identifier is null
      */
     public void setLength(String id, int length) {
         var v = draft.vehicle(id);
@@ -63,6 +81,8 @@ public final class BoardEditor {
      * Replaces rather than mutates a vehicle's immutable orientation.
      * @param id identifier
      * @param orientation replacement axis
+     * @throws IllegalArgumentException if the identifier is absent or the replacement conflicts with bounds, overlap or an assigned exit
+     * @throws NullPointerException if identifier or orientation is null
      */
     public void setOrientation(String id, Orientation orientation) {
         var v = draft.vehicle(id);
@@ -71,9 +91,11 @@ public final class BoardEditor {
 
     /**
      * Assigns one hero atomically, demoting its previous vehicle to NORMAL.
-     * Existing exits must remain compatible; remove/reconfigure one first if needed.
+     *  Existing exits must remain compatible; remove/reconfigure one first if needed.
      * @param player hero owner
      * @param id replacement hero identifier
+     * @throws IllegalArgumentException if the identifier is absent or an existing exit is incompatible with the new assignment
+     * @throws NullPointerException if player or identifier is null
      */
     public void assignHero(PlayerType player, String id) {
         Objects.requireNonNull(player, "player");
@@ -90,12 +112,15 @@ public final class BoardEditor {
     /**
      * Configures a compatible assigned boundary exit atomically.
      * @param exit assigned opening
+     * @throws IllegalArgumentException if the opening or hero alignment is invalid
+     * @throws NullPointerException if exit is null
      */
     public void setExit(Exit exit) { draft = draft.withExit(exit); }
 
     /**
      * Clears an assignment to allow an intermediate editor orientation/lane change.
      * @param player exit owner
+     * @throws NullPointerException if player is null
      */
     public void clearExit(PlayerType player) { draft = draft.withoutExit(player); }
 
@@ -105,6 +130,8 @@ public final class BoardEditor {
      * @param name display name
      * @return new record id
      * @throws SQLException if saving fails
+     * @throws IllegalArgumentException if name is null or blank
+     * @throws NullPointerException if repository is null
      */
     public long save(BoardRepository repository, String name) throws SQLException {
         return Objects.requireNonNull(repository, "repository").save(name, draft);
