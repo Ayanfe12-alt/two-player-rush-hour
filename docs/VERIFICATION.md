@@ -1,0 +1,69 @@
+# Stage verification
+
+## Stage 2 — Immutable domain and placement
+
+Verified on 6 October 2026 using the same workspace-local Java 17 and Maven 3.9.9.
+`mvn -o clean verify` succeeded with 71 executed test cases: 46 Board cases,
+23 domain-value cases and the two existing setup cases. There were zero failures,
+errors or skipped cases. Parameterized invocations account for multiple cases.
+These are domain tests; the gameplay test suite is still pending.
+
+Coverage includes both placement axes, fit at boundaries, overflowing lengths,
+overlap, case-sensitive identifiers, invalid/null values, immutable orientation,
+factory reposition/replacement, copied input collections, immutable output maps,
+old/new snapshot occupancy, failed update rollback, all four exit sides,
+duplicate heroes/exits, lane/axis mismatch, missing heroes/exits, playable-mode
+preservation and exact deterministic rendering. The SQLite setup test also ran.
+
+The final `mvn -o verify` after updating the entry point also succeeded and the
+packaged JAR starts with the domain-stage status. Strict JavaDoc generation
+passed and HTML plus the JavaDoc JAR were regenerated. The existing harmless
+Shade manifest overlap warning remains unchanged.
+
+Git identity is configured. This stage's local commit includes the previously
+uncommitted stage-1 scaffolding and the domain implementation/documentation.
+There is no remote and no push. The initial uncommitted observation below is
+historical; the stage-2 commit records the complete source tree.
+
+## Stage 1 — Setup
+
+Verified on 6 October 2026 with Windows PowerShell, Temurin OpenJDK
+17.0.20.1+1 and Apache Maven 3.9.9. The tools and Maven cache are workspace-local
+under `work`, outside the project repository.
+
+| Check | Result |
+| --- | --- |
+| Read specification | All 18 sections and five tables read; no source modification |
+| Existing work/instructions | Only empty work/outputs folders; no applicable AGENTS.md found |
+| `mvn clean verify` | BUILD SUCCESS; compiled with release 17 |
+| `mvn -o clean test` with local cache | BUILD SUCCESS; 2 tests, 0 failures/errors/skips |
+| `mvn -o verify` with local cache | BUILD SUCCESS; 2 tests, 0 failures/errors/skips |
+| JavaDoc | Strict doclint passed; target/reports/apidocs/index.html and rushhour-javadoc.jar generated |
+| Executable JAR | `java -jar target/rushhour.jar` exited successfully with scaffold status and JUL startup event |
+| Packaged JDBC | Temporary source-file probe with only rushhour.jar on classpath connected to in-memory SQLite and returned version 3.47.2 |
+| Git | Initialized local main branch; no remote configured and no push |
+| Ignore rules | Maven target, database, WAL, log and IntelliJ paths confirmed ignored |
+
+The temporary JDBC probe and raw Maven logs are retained under `work`, not in
+the repository. Runtime dependencies and SQLite native libraries are included
+in `target/rushhour.jar`; JDBC service discovery works without manually loading
+the driver. Only the current scaffold is tested; no gameplay is implemented.
+
+## Environment observations
+
+Initial network downloads required execution outside the restricted sandbox.
+The first build succeeded there. An offline rebuild inside the sandbox failed
+with a compiler file-access error on the cached SQLite JAR; the identical
+offline checks passed outside the sandbox. This was an execution restriction,
+not a compilation defect. Java and Maven were not initially on system PATH.
+
+Maven Shade reported the expected duplicate META-INF/MANIFEST.MF from the
+application and SQLite JAR. The configured manifest transformer supplied the
+application entry point, verified by launching the JAR. No JavaDoc warning was
+reported.
+
+Git initialized under the sandbox account; an elevated Git inspection reports
+different filesystem ownership. Repository checks under the owning sandbox
+account work. No global safe.directory setting or global Git configuration was
+changed. Files are left uncommitted for review; an initial commit can be made
+using the user's configured Git identity when reviewing this stage.

@@ -1,0 +1,25 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+# Local SQLite files and journals
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+# Logs
+logs/
+*.log
+*.log.*
+*.lck
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+*.class
