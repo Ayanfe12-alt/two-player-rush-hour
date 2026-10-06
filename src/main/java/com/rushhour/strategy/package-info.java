@@ -1,2 +1,2 @@
-/** Planned Strategy pattern: MoveSelectionStrategy, HumanStrategy and RandomMachineStrategy. */
+/** Move selection Strategy contract and uniform random machine implementation; human input remains planned. */
 package com.rushhour.strategy;

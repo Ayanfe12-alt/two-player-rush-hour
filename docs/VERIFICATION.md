@@ -1,5 +1,28 @@
 # Stage verification
 
+## Stage 3 — Business rules and random Strategy
+
+Verified on 6 October 2026 with workspace-local Java 17 and Maven 3.9.9.
+`mvn -o clean verify` succeeded: 119 test cases, zero failures/errors/skips.
+This includes 43 engine cases, five random-strategy cases and all 71 existing
+domain/setup cases. Strict JavaDoc and executable JAR packaging also succeeded.
+
+Engine coverage includes long/unit horizontal and vertical slides, forbidden
+axes, intermediate blockers in every direction, bounds, malformed requests,
+all four assigned exits for both heroes, partial/full departure, retreat,
+visible partial occupancy, wrong/borrowed exits, blocked wins, terminal-state
+rejection, opponent-hero victory, exact exhaustive move catalogs, immutable
+source/siblings and unique successors. A separate full-footprint oracle checks
+every candidate request across initial, partial and terminal states.
+
+Random Strategy tests prove every bounded index maps to one distinct successor,
+use equal seeds to check repeatability and legality, allow opponent-winning
+selection, and verify no RNG call when no moves exist. No statistical frequency
+assertions are used. The prior manifest-overlap packaging warning is unchanged.
+
+The local stage commit records the engine, runtime snapshots, random Strategy,
+tests and updated checklist/documentation. No remote or push is involved.
+
 ## Stage 2 — Immutable domain and placement
 
 Verified on 6 October 2026 using the same workspace-local Java 17 and Maven 3.9.9.

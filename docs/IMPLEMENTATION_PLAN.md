@@ -1,6 +1,6 @@
 # Staged implementation plan
 
-Stages 1 and 2 are implemented. The remaining stages document the full handover
+Stages 1–3 and the random-selection part of stage 4 are implemented. The remaining stages document the full handover
 requirements and should be implemented in subsequent requests.
 Tests, JavaDoc and relevant logging accompany each stage rather than waiting
 until the last day. The handover's suggested 5–12 October schedule is planning
@@ -33,8 +33,9 @@ context; this setup was requested on 6 October 2026.
 - `com.rushhour.Main`: wire dependencies and start the application.
 
 VehicleFactory is implemented and used by Board.repositionVehicle in stage 2.
-Strategy and Repository will have real clients and implementations in stages 4
-and 5. Their package descriptions are not claimed as implemented patterns.
+MoveSelectionStrategy and RandomMachineStrategy are implemented in stage 3,
+ahead of the rest of stage 4. HumanStrategy and the turn controller will consume
+the Strategy contract in stage 4. Repository remains planned for stage 5.
 
 ## Persistence plan
 
@@ -47,8 +48,9 @@ prepared statements and try-with-resources. No gameplay SQL belongs in GameEngin
 
 ## Next stage
 
-Stage 3 implements GameEngine: slide validation, path checking, all legal moves
-and successor states, assigned exit traversal and winner detection. Stage 2's
-Board APIs represent editor layouts, not engine-authorized moves; runtime hero
-departure requires a validated engine/state representation in stage 3.
+Stage 4 implements alternating Human/Machine turns, human input Strategy,
+command-line gameplay, menu, forced pass/draw handling and game-event logging.
+GameEngine and RandomMachineStrategy are ready for integration. Board represents
+editor layouts; GameState represents validated runtime snapshots, including
+partial and complete hero departure.
 GitHub publication remains a separate, explicitly authorized action.

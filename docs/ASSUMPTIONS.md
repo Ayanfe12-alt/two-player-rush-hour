@@ -1,8 +1,8 @@
 # Rule and input assumptions
 
 The following decisions fill gaps in the handover and follow the user's request.
-The domain and placement portions are implemented in stage 2; turn, movement and
-victory portions remain contracts for later stages.
+Domain, placement, movement, exit, victory and random-selection portions are
+implemented in stages 2–3. Turn scheduling and draw handling remain for stage 4.
 
 1. Model coordinates are zero-based: `(row, column)` starts at `(0, 0)` at the
    upper left; rows increase downwards and columns increase rightwards.
@@ -47,7 +47,7 @@ victory portions remain contracts for later stages.
   console tokens using ASCII letters, digits, underscores or hyphens. Empty
   cells render as a dot. These additional domain choices are documented in
   `DOMAIN_MODEL.md`.
-- RandomMachineStrategy will choose uniformly from distinct legal successor
+- RandomMachineStrategy chooses uniformly from distinct legal successor
   states; each generated move identifies one vehicle, direction and distance.
   Inject the random generator so legality and selection can be tested repeatably.
 - Saved boards are level layouts, not suspended games. Preserve dimensions,

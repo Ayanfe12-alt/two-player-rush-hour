@@ -1,7 +1,7 @@
 # Requirements checklist
 
 Source: the entire supplied handover, including technology, marking, class,
-schedule and deliverable tables. Checked items are implemented in stages 1–2;
+schedule and deliverable tables. Checked items are implemented in stages 1–3;
 unchecked items remain planned. User scope overrides the handover's instructions
 to publish to GitHub and implement the full game immediately.
 
@@ -25,14 +25,16 @@ to publish to GitHub and implement the full game immediately.
 - [x] Immutable snapshots, defensive collection ownership and derived occupancy.
 - [x] Editor drafts versus complete playable layouts with one hero and exit per player.
 - [x] Hero uniqueness, exit range, orientation and fixed-lane compatibility validation.
-- [ ] Axis-only sliding; all positive distances over contiguous empty cells.
-- [ ] Reject jumping, overlap, rotation and unauthorized boundary crossing.
+- [x] Axis-only sliding; all positive legal distances over contiguous empty cells.
+- [x] Reject jumping, overlap, rotation and unauthorized boundary crossing.
 - [x] Hero A and B roles with assigned boundary exits in the domain model.
-- [ ] Complete departure through assigned exit wins (game engine).
+- [x] Complete departure through assigned exit wins; partial exit does not win.
+- [x] Immutable runtime GameState supports partial departure without weakening editor bounds.
 - [ ] Human A starts; either player may move any vehicle; exiting hero owns victory.
 - [ ] Forced pass and draw when neither player has legal moves.
-- [ ] isValidMove, moveVehicle, getPossibleMoves, getPossibleStates, checkWinner equivalents.
-- [ ] Machine generates every distinct one-move successor and selects uniformly at random.
+- [x] isValidMove, moveVehicle, getPossibleMoves, getPossibleStates, checkWinner implemented.
+- [x] Distinct exhaustive one-move successors and uniform random move selection strategy.
+- [ ] Wire RandomMachineStrategy into actual alternating Human/Machine turns (stage 4).
 
 ## Console, editor and files (sections 4–6)
 
@@ -50,7 +52,8 @@ to publish to GitHub and implement the full game immediately.
 
 - [ ] SQLite boards/vehicles/exits relations and transactional save/load round trip.
 - [ ] BoardRepository interface and SQLiteBoardRepository implementation (Repository).
-- [ ] MoveSelectionStrategy, HumanStrategy, RandomMachineStrategy (Strategy).
+- [x] MoveSelectionStrategy and injected RandomMachineStrategy (Strategy).
+- [ ] HumanStrategy and turn-controller integration (stage 4).
 - [x] VehicleFactory for validated creation and editor replacement (Factory); Board is a client.
 - [x] Startup logging and configurable JUL console handler.
 - [ ] Game started, human/machine moves, winner and game-ended logs; optional invalid moves.
@@ -61,16 +64,17 @@ to publish to GitHub and implement the full game immediately.
 
 - [x] Setup tests verify SQLite query execution and bundled JUL configuration.
 - [x] Focused placement/value/snapshot tests: 69 domain cases, including parameterized inputs.
-- [ ] Focused gameplay tests and persistence/input checks as their stages are added.
+- [x] Focused engine/strategy tests: 48 cases plus an exhaustive independent footprint oracle.
+- [ ] Persistence/input and turn-flow checks as their stages are added.
 - [x] Immutable orientation and identity; placement overlap/bounds; hero/exit completeness.
 - [x] Failed editor replacement preserves original board; copied collections cannot mutate snapshots.
-- [ ] Horizontal/vertical movement, wrong axis, immutable orientation.
-- [ ] Overlap, jumping, normal-vehicle boundary rejection.
-- [ ] Long empty slides and blocked long-slide rejection.
-- [ ] Complete valid move/state enumeration; input board unchanged on rejection.
-- [ ] Both heroes, correct/wrong exits, alignment and partial/full departure.
-- [ ] Opponent moving a hero still awards victory to that hero.
-- [ ] Machine only selects legal successors; deterministic RNG injection tests.
+- [x] Horizontal/vertical movement, wrong axis, immutable orientation.
+- [x] Overlap, jumping, normal-vehicle boundary rejection.
+- [x] Long empty slides and blocked long-slide rejection.
+- [x] Complete valid move/state enumeration; input board unchanged on rejection.
+- [x] Both heroes, correct/wrong exits, alignment and partial/full departure.
+- [x] Opponent moving a hero still awards victory to that hero.
+- [x] Machine only selects legal successors; deterministic RNG injection tests.
 - [ ] Human-first turn flow, forced pass/draw and terminal game behavior.
 - [ ] Editor rejection preserves board; TXT fallback; SQLite exit-preserving round trip.
 

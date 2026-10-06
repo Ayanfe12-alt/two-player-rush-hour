@@ -2,8 +2,8 @@
 
 Java 17 command-line project based on the complete
 `Rush_Hour_Project_Handover_Resent.docx` (18 sections and five tables).
-**Stages 1 and 2 are complete: scaffolding and immutable domain model. The game
-is not playable yet; a playable board is a validated starting layout.**
+**Stages 1–3 are complete: scaffolding, immutable model, business rules and random
+move selection. Interactive gameplay is still pending.**
 
 ## Build and run
 
@@ -49,18 +49,22 @@ other checkouts should use their own JDK 17 and Maven installation.
 - `src/main/java/com/rushhour/model/`: Board, Vehicle, Move, Exit and four enums.
 - `src/main/java/com/rushhour/factory/VehicleFactory.java`: creation/replacement factory.
 - `src/test/java/com/rushhour/model/`: placement, value, snapshot and completeness tests.
+- `src/main/java/com/rushhour/game/`: immutable GameState and pure GameEngine.
+- `src/main/java/com/rushhour/strategy/`: Strategy contract and uniform random selector.
+- `src/test/java/com/rushhour/game/` and `strategy/`: rules/oracle and deterministic RNG checks.
 - `levels/README.md`: planned level file contract; no loader yet.
 - `docs/REQUIREMENTS.md`: checklist and all six marking categories.
 - `docs/IMPLEMENTATION_PLAN.md`: staged implementation and acceptance gates.
 - `docs/ASSUMPTIONS.md`: explicit rule and input decisions.
 - `docs/DOMAIN_MODEL.md`: API, validation, rendering and editor/gameplay boundaries.
+- `docs/GAME_RULES.md`: runtime movement/exit API and random-selection contract.
 - `docs/VERIFICATION.md`: recorded setup and domain verification.
 - `.gitignore`: Maven, database, log, IDE and OS exclusions.
 
-The Factory pattern is implemented and used by Board editor repositioning.
-Strategy and Repository remain planned for stages 4 and 5. Immutable values and
-validated board snapshots form the domain foundation; no game engine or menu
-has been added yet.
+Factory and random move-selection Strategy are implemented. HumanStrategy and
+turn/menu integration remain for stage 4; Repository remains for stage 5.
+GameEngine checks complete paths and exact full exits on immutable GameState
+snapshots. No interactive console menu has been added yet.
 
 Git is local only. No remote, GitHub repository or push is part of these stages.
 The handover's Mac/IntelliJ choice is an IDE preference; this Maven project is

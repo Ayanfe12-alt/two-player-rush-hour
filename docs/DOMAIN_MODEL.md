@@ -82,8 +82,9 @@ a request, not a validated legal slide. Direction supplies its axis and unit
 row/column deltas. VehicleType identifies a hero's owner; neutral vehicles have
 no owner. Player A is Human and B is Machine, irrespective of who moves a hero.
 
-Gameplay path checks, random selection, partial/full hero departure and victory
-remain stage 3 or later. Current Board/Vehicle placements require every vehicle
-to remain fully inside. The future engine must introduce a validated runtime
-state path for partial departure; callers must not be given unchecked board
-mutation APIs to represent it.
+Stage 3 adds GameState and GameEngine for gameplay path checks, random selection,
+partial/full departure and victory. Board/Vehicle retain the strict editor rules.
+GameState starts from a playable Board and provides immutable runtime Placement
+values with current signed anchors. The only transition path revalidates a Move
+through GameEngine; there is no public insertion of runtime placements.
+See `GAME_RULES.md` for runtime API and selection behavior.
