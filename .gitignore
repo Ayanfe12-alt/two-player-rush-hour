@@ -23,3 +23,6 @@ logs/
 .DS_Store
 Thumbs.db
 *.class
+# Optional Python console tools
+__pycache__/
+*.pyc

@@ -51,6 +51,34 @@ on their first build and use their own installed Java/Maven.
 
 ## Console controls and rules
 
+### Optional local browser console
+
+To test the same Java application at a localhost URL, install Python 3.9+ and
+run this from the repository root after packaging:
+
+```text
+python scripts/browser_console.py
+```
+
+Then open **http://127.0.0.1:8765/**. Enter one console command in the input box
+and click Send (or press Enter). Start with `1`, then try `A UP 1` (rejected)
+and `A RIGHT 11` (Human wins). The full editor and load/save menus work too.
+This browser console runs the existing JAR; it introduces no duplicate game
+rules. Java output and JUL events are displayed together. Restart console
+cancels the game and starts a new menu, retaining saved database boards.
+All browser tabs share one console session; use this for local testing.
+
+Optional arguments are `--java path/to/jdk-17/bin/java`, `--port 8766`,
+`--level path/to/level.txt` and `--database path/to/boards.db`. By default saves
+use the project's `rushhour.db`. The server binds only to 127.0.0.1, checks
+local hosts/origins and protects input/restart requests with a per-launch token.
+It is not a public hosting service. Stop it with Ctrl+C in its terminal.
+The optional HTTP/Java integration checks run with
+`python scripts/test_browser_console.py`; set `RUSHHOUR_JAVA` if Java is not
+on PATH. These four checks are separate from the 171-case JUnit suite.
+
+### Command-line input
+
 The menu offers `1 Start Game`, `2 Edit Board`, `3 Load Board`, `4 Save Board`,
 and `5 Exit`. Enter one choice per line. Gameplay input is
 `vehicleId UP|DOWN|LEFT|RIGHT distance`, for example `A RIGHT 2`.
@@ -249,7 +277,8 @@ and two-pass draw; immutable gameplay orientation replaced atomically by the
 editor. [All assumptions](docs/ASSUMPTIONS.md) include legacy exit defaults,
 draft completeness, identifiers, distinct openings and new-record saving.
 
-This is a local console application with random AI, not a GUI or network game.
+The core is a local console application with random AI. The optional browser
+console displays that application through a loopback-only testing bridge.
 It has no suspended-game saving, database update/delete menu or schema
 migration framework. Repetitions can continue until a win or `MENU`.
 Positive int dimensions/lengths/distances are modeled, but exhaustive successor

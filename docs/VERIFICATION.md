@@ -1,5 +1,21 @@
 # Stage verification
 
+## Follow-up — Local browser console
+
+At the user's request, scripts/browser_console.py now exposes the existing Java
+JAR through a loopback-only HTTP console at http://127.0.0.1:8765/. Game rules
+remain in Java; input is forwarded as one console line and output is captured
+with UTF-8 settings for Windows. The optional Python server uses no third-party
+dependencies and supports restart while retaining the selected SQLite file.
+
+Four real HTTP/Java integration tests passed: invalid-move retry/immediate win,
+save/restart/reload, local-host/origin/token guards, and malformed request
+rejection. These are additional Python tests, separate from the 171 JUnit cases.
+The in-app browser also visibly verified Start Game, rejected A UP 1, accepted
+A RIGHT 11, displayed Human victory and successfully restarted to the menu.
+The active preview uses a separate work/browser-console.db test database.
+README documents launching/stopping the server and its single-session behavior.
+
 ## Stage 6 — Final audit
 
 On 6 October 2026, the complete handover, source and tests were audited.
