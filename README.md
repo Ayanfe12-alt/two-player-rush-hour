@@ -2,8 +2,8 @@
 
 Java 17 command-line project based on the complete
 `Rush_Hour_Project_Handover_Resent.docx` (18 sections and five tables).
-**Stages 1–4 are complete: scaffolding, immutable model, business rules and
-interactive Human versus random Machine gameplay. Editor and persistence are pending.**
+**Stages 1–5 are complete: Human versus random Machine gameplay, validated board
+editing, TXT levels and SQLite save/load.**
 
 ## Build and run
 
@@ -14,6 +14,7 @@ its `bin` and Maven's `bin` to PATH. From this directory:
 mvn clean test
 mvn clean verify
 java -jar target/rushhour.jar
+java -jar target/rushhour.jar levels/default.txt rushhour.db
 mvn javadoc:javadoc
 ```
 
@@ -22,7 +23,7 @@ and SQLite native libraries, and generates `target/rushhour-javadoc.jar`.
 HTML JavaDoc is also available in `target/reports/apidocs` after the documentation
 goal. Compiler release 17 prevents using APIs newer than Java 17. Tests are
 excluded from the executable JAR. `java.util.logging` is supplied by the JDK;
-`src/main/resources/logging.properties` configures console logging. Persistent
+`src/main/resources/logging.properties` configures console logging. Logged
 game events include start, human/machine moves, invalid attempts, passes,
 winner/draw, cancellation and game end.
 
@@ -55,22 +56,33 @@ other checkouts should use their own JDK 17 and Maven installation.
 - `src/main/java/com/rushhour/game/Game.java` and player classes: stream-independent turn flow.
 - `src/main/java/com/rushhour/ui/CommandInterface.java`: injected console streams and menu.
 - `src/main/java/com/rushhour/io/DefaultBoard.java`: validated introductory 6 x 12 layout.
+- `src/main/java/com/rushhour/io/BoardLoader.java`: explicit/legacy TXT loading and fallback.
+- `src/main/java/com/rushhour/editor/BoardEditor.java`: validated atomic draft operations.
+- `src/main/java/com/rushhour/database/`: Repository contract and transactional SQLite implementation.
 - `src/test/java/com/rushhour/game/` and `strategy/`: rules/oracle and deterministic RNG checks.
-- `levels/README.md`: planned level file contract; no loader yet.
+- `levels/default.txt` and `levels/README.md`: matching default level and documented TXT syntax.
 - `docs/REQUIREMENTS.md`: checklist and all six marking categories.
 - `docs/IMPLEMENTATION_PLAN.md`: staged implementation and acceptance gates.
 - `docs/ASSUMPTIONS.md`: explicit rule and input decisions.
 - `docs/DOMAIN_MODEL.md`: API, validation, rendering and editor/gameplay boundaries.
 - `docs/GAME_RULES.md`: runtime movement/exit API and random-selection contract.
-- `docs/CONSOLE.md`: input format, menu, cancellation and pending features.
+- `docs/CONSOLE.md`: gameplay/menu/editor input and cancellation.
+- `docs/PERSISTENCE.md`: schema, new-record semantics and error handling.
 - `docs/VERIFICATION.md`: recorded setup and domain verification.
 - `.gitignore`: Maven, database, log, IDE and OS exclusions.
 
-Factory and both human/random move-selection Strategies are implemented.
-Repository remains for stage 5.
+Factory, both human/random move-selection Strategies and Repository are implemented.
 GameEngine checks complete paths and exact full exits on immutable GameState
-snapshots. The menu starts a fresh game on the default board; Edit/Load/Save
-explicitly report pending implementation.
+snapshots. Start Game validates the current editor draft before play. Editor
+changes persist in the menu; runtime gameplay never changes that starting layout.
+Load Board offers SQLite selection by ID or TXT loading. Each save creates a
+new SQLite record; repeated names do not overwrite earlier saves. Incomplete
+drafts can be saved and loaded, but cannot start a game until completed.
+
+Optional launch arguments are TXT path then SQLite file path. Defaults are
+`levels/default.txt` and `rushhour.db`, relative to the working directory.
+Missing/invalid TXT files display a message and use the matching hardcoded board.
+The database is created on first storage operation; its parent folder must exist.
 
 Git is local only. No remote, GitHub repository or push is part of these stages.
 The handover's Mac/IntelliJ choice is an IDE preference; this Maven project is

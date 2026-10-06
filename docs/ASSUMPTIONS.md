@@ -2,7 +2,7 @@
 
 The following decisions fill gaps in the handover and follow the user's request.
 Domain, placement, movement, exit, victory and random-selection portions are
-implemented in stages 2–4, including turn scheduling and forced pass/draw handling.
+implemented in stages 2–5, including turn flow, editor operations, loading and storage.
 
 1. Model coordinates are zero-based: `(row, column)` starts at `(0, 0)` at the
    upper left; rows increase downwards and columns increase rightwards.
@@ -53,9 +53,16 @@ implemented in stages 2–4, including turn scheduling and forced pass/draw hand
 - Saved boards are level layouts, not suspended games. Preserve dimensions,
   vehicle identities, positions, lengths, orientations, roles and both exits.
   Add an `exits` relation to the handover's suggested boards/vehicles schema.
-- The sample TXT lacks exit records and appears concatenated. Stage 5 will
-  define and document explicit line-based exit records and reject incomplete
-  game levels, falling back to a hardcoded validated default.
+- The sample TXT lacks exits and appears concatenated. The line-based format uses
+  `EXIT A|B LEFT|RIGHT|TOP|BOTTOM index`. With no EXIT records, derive A as RIGHT
+  (horizontal) or BOTTOM (vertical), and B as LEFT (horizontal) or TOP (vertical),
+  from the fixed hero row/column. If any explicit EXIT appears, both must be
+  supplied. Invalid/incomplete levels load the hardcoded fallback with an
+  explanation. See `levels/README.md`.
+- SQLite saves create new records, including when names repeat. Drafts can save
+  without completeness; the repository preserves draft/playable mode, and the
+  console requires full validation before gameplay. Console loading opens saved
+  layouts as editor drafts. Saving never resumes games.
 - No repetition draw rule or advanced AI is requested. Do not silently introduce
   either. The staged plan replaces the handover's dated schedule; target delivery
   remains 12 October 2026, subject to completing later stages.

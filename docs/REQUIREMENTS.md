@@ -1,7 +1,7 @@
 # Requirements checklist
 
 Source: the entire supplied handover, including technology, marking, class,
-schedule and deliverable tables. Checked items are implemented in stages 1–4;
+schedule and deliverable tables. Checked items are implemented in stages 1–5;
 unchecked items remain planned. User scope overrides the handover's instructions
 to publish to GitHub and implement the full game immediately.
 
@@ -20,7 +20,7 @@ to publish to GitHub and implement the full game immediately.
 ## Model and gameplay (sections 1–3, 9–10)
 
 - [x] Positive N x M board dimensions, unique vehicle identities and positive fixed lengths.
-- [x] Hardcoded validated introductory 6 x 12 level; file fallback remains stage 5.
+- [x] Matching hardcoded and TXT introductory 6 x 12 default with file fallback.
 - [x] Immutable horizontal/vertical orientation and validated vehicle placement.
 - [x] Immutable snapshots, defensive collection ownership and derived occupancy.
 - [x] Editor drafts versus complete playable layouts with one hero and exit per player.
@@ -38,30 +38,31 @@ to publish to GitHub and implement the full game immediately.
 
 ## Console, editor and files (sections 4–6)
 
-- [x] Five-option menu; Start Game and Exit work; Edit/Load/Save explicitly report pending.
-- [ ] Complete Edit Board, Load Board and Save Board menu actions (stage 5).
+- [x] Five-option menu with all actions implemented.
+- [x] Complete Edit Board, Load Board and Save Board menu actions with honest error reporting.
 - [x] Human vehicle/direction/distance input, validation and useful error messages.
 - [x] Retry invalid requests without consuming a turn; MENU cancellation; graceful EOF/read failure.
 - [x] Display current board, vehicle roles/identifiers, exits, active player and selected machine move.
 - [x] Deterministic board rendering with complete identifiers and zero-based row/column labels.
 - [x] Console prompts explain coordinates and validate input.
-- [ ] Add/remove vehicles, change position/length/orientation, set both heroes/exits.
+- [x] Add/remove vehicles, change position/length/orientation, set both heroes/exits.
 - [x] Board API validates editor replacements atomically; rejects overlap/out-of-bounds placement.
-- [ ] Wire replacement validation into the interactive BoardEditor (stage 5).
-- [ ] Save edited layouts; validate complete board before starting a game.
-- [ ] One TXT format, external load, missing/invalid file fallback to hardcoded default.
+- [x] Interactive BoardEditor validates replacements; rejected edits preserve draft.
+- [x] Save edited layouts; validate complete board before starting a game.
+- [x] Documented TXT format, explicit exits, legacy exit defaults and file fallback.
 
 ## Persistence, logging, documentation and patterns (sections 11–14)
 
-- [ ] SQLite boards/vehicles/exits relations and transactional save/load round trip.
-- [ ] BoardRepository interface and SQLiteBoardRepository implementation (Repository).
+- [x] SQLite boards/vehicles/exits relations, foreign keys and transactional save/load round trip.
+- [x] BoardRepository interface and SQLiteBoardRepository implementation (Repository).
+- [x] New-record saving, names/IDs for selection, exact properties/exits/mode persistence, error recovery.
 - [x] MoveSelectionStrategy and injected RandomMachineStrategy (Strategy).
 - [x] HumanStrategy and turn-controller integration with injected streams and callbacks.
 - [x] VehicleFactory for validated creation and editor replacement (Factory); Board is a client.
 - [x] Startup logging and configurable JUL console handler.
 - [x] JUL game start, human/machine moves, invalid attempts, passes, winner/draw and game end.
 - [x] JavaDoc for every current production method, including private constructor.
-- [ ] JavaDoc for every added method and updated build/run/input documentation.
+- [x] JavaDoc for every added production method and updated build/run/input/format documentation.
 
 ## Testing (section 13)
 
@@ -69,7 +70,7 @@ to publish to GitHub and implement the full game immediately.
 - [x] Focused placement/value/snapshot tests: 69 domain cases, including parameterized inputs.
 - [x] Focused engine/strategy tests: 48 cases plus an exhaustive independent footprint oracle.
 - [x] Focused turn-controller and console-input tests (16 new cases).
-- [ ] Persistence and editor-input checks when stage 5 is added.
+- [x] 35 editor, loader, SQLite and console integration cases using temporary databases.
 - [x] Immutable orientation and identity; placement overlap/bounds; hero/exit completeness.
 - [x] Failed editor replacement preserves original board; copied collections cannot mutate snapshots.
 - [x] Horizontal/vertical movement, wrong axis, immutable orientation.
@@ -80,7 +81,9 @@ to publish to GitHub and implement the full game immediately.
 - [x] Opponent moving a hero still awards victory to that hero.
 - [x] Machine only selects legal successors; deterministic RNG injection tests.
 - [x] Human-first turn flow, forced pass/draw and terminal game behavior.
-- [ ] Editor rejection preserves board; TXT fallback; SQLite exit-preserving round trip.
+- [x] Editor rejection preserves board; TXT fallback; SQLite exit-preserving round trip.
+- [x] Newly opened repository loads saved board; failed child inserts roll back whole save.
+- [x] Packaged editor/save/reopen/load smoke test across separate Java processes.
 
 ## All six marking categories (60 points)
 

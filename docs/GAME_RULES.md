@@ -93,4 +93,5 @@ thresholds or flaky statistical assertions.
 Stage 4 integrates HumanStrategy, alternating turns, menu/input, forced pass/draw
 control and JUL events. Human input cancellation/EOF returns an empty request,
 which Game treats as cancellation rather than a voluntary pass. Game only passes
-when the engine reports no legal moves. Saving/loading/editor UI remain later.
+when the engine reports no legal moves. Stage 5 adds validated editing and
+save/load operations; GameState remains separate from saved starting layouts.

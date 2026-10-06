@@ -4,7 +4,7 @@ import com.rushhour.factory.VehicleFactory;
 import com.rushhour.model.*;
 import java.util.List;
 
-/** Introductory playable 6-by-12 layout; later file loading can reuse this fallback. */
+/** Introductory playable 6-by-12 layout matching levels/default.txt and the loader fallback. */
 public final class DefaultBoard {
     /** Prevents instantiation of the layout provider. */
     private DefaultBoard() { }

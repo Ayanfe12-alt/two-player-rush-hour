@@ -1,5 +1,29 @@
 # Stage verification
 
+## Stage 5 — Editor, TXT levels and SQLite
+
+Verified on 6 October 2026 using Java 17, Maven 3.9.9 and the workspace cache.
+`mvn -o clean verify` passed all 170 cases, zero failures/errors/skips. New cases:
+five editor, 17 loader, seven real SQLite and six storage-console integration.
+Strict JavaDoc and executable dependency-inclusive JAR packaging passed.
+
+Temporary DB tests cover properties/exits/mode through a new repository,
+new-record semantics, drafts, prepared quoted names, enforced foreign keys,
+cascades, corruption rejection and rollback after a child-insert failure.
+Console checks cover selection, bad/missing IDs, empty databases, failure without
+false success, fallback, custom editing and pre-start completeness validation.
+
+The shipped TXT equals the hardcoded board. Loader checks cover horizontal and
+vertical legacy defaults, explicit exits, comments/blank lines, missing files,
+malformed records, bad roles/axes, overlaps, bounds and incomplete exits.
+
+A packaged two-process smoke passed: reject an overlapping edit, change C's
+orientation/position/length, assign C to Hero A with RIGHT exit row 3, save and
+exit. A second Java process opened the same temporary DB, selected record #1,
+reproduced C's properties and won with `C RIGHT 8`. Output and JUL end events
+were checked. Logs/database are in workspace `work`, outside the repository.
+No remote or push.
+
 ## Stage 4 — Console gameplay
 
 Verified on 6 October 2026 using the existing Java 17/Maven tools and local cache.

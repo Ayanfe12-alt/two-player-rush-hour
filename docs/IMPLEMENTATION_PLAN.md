@@ -1,6 +1,6 @@
 # Staged implementation plan
 
-Stages 1–4 are implemented. The remaining stages document the full handover
+Stages 1–5 are implemented. The remaining stage documents the full handover
 requirements and should be implemented in subsequent requests.
 Tests, JavaDoc and relevant logging accompany each stage rather than waiting
 until the last day. The handover's suggested 5–12 October schedule is planning
@@ -35,22 +35,25 @@ context; this setup was requested on 6 October 2026.
 VehicleFactory is implemented and used by Board.repositionVehicle in stage 2.
 MoveSelectionStrategy and RandomMachineStrategy are implemented in stage 3,
 ahead of the rest of stage 4. HumanStrategy and the turn controller now consume
-the Strategy contract. Repository remains planned for stage 5.
+the Strategy contract. BoardEditor and CommandInterface consume BoardRepository;
+SQLiteBoardRepository implements real storage behavior in stage 5.
 
-## Persistence plan
+## Implemented persistence
 
-Use `boards(id, name, rows, columns)`,
-`vehicles(id, board_id, vehicle_name, row, column, length, orientation, vehicle_type)`
+Use `boards(id, name, rows, columns, playable)`,
+`vehicles(board_id, vehicle_name, row, column, length, orientation, vehicle_type)`
 and `exits(board_id, hero_type, side, boundary_index)`. Enforce vehicle-name
 uniqueness within a board, foreign keys and one assigned exit per hero. Save all
-rows in a transaction; validate reconstructed boards before exposing them. Use
+rows in a transaction; validate reconstructed boards before exposing them. Saves
+create new records and return identifiers. Draft/playable mode is persisted;
+incomplete drafts require promotion before starting. Use
 prepared statements and try-with-resources. No gameplay SQL belongs in GameEngine.
 
 ## Next stage
 
-Stage 5 implements the interactive BoardEditor, TXT BoardLoader/default fallback,
-BoardRepository and transactional SQLiteBoardRepository. Replace the pending
-Edit/Load/Save menu responses with actual operations. Keep editor changes to
-the menu layout separate from runtime GameState snapshots; saved boards are
-level layouts, not suspended sessions. DefaultBoard is ready for loader fallback.
+Stage 6 reviews the complete application against the handover and final
+deliverables: tests/build, documentation, usability, error handling and local
+history. Functional implementation and stage-specific checks are complete.
+Keep saved editor layouts separate from runtime snapshots; saves are levels,
+not suspended sessions.
 GitHub publication remains a separate, explicitly authorized action.

@@ -34,15 +34,11 @@ class CommandInterfaceTest {
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    /** Pending menu features report no work rather than misleading success. */
+    /** Malformed menu input is rejected before returning to Exit. */
     @Test
-    void menuRecoversAndClearlyMarksPendingFeatures() {
-        String output = console("oops\n9\n\n2\n3\n4\n5\n");
+    void menuRecoversBeforeExit() {
+        String output = console("oops\n9\n\n5\n");
         assertTrue(output.contains("Invalid menu choice"));
-        assertTrue(output.contains("Edit Board is pending"));
-        assertTrue(output.contains("Load Board is pending"));
-        assertTrue(output.contains("Save Board is pending"));
-        assertTrue(output.contains("No board was saved"));
         assertTrue(output.contains("Goodbye."));
         assertFalse(events.contains("Game started"));
     }
