@@ -1,5 +1,25 @@
 # Stage verification
 
+## Stage 4 — Console gameplay
+
+Verified on 6 October 2026 using the existing Java 17/Maven tools and local cache.
+`mvn -o clean verify` passed all 135 cases, zero failures/errors/skips, including
+eight new Game tests and eight CommandInterface tests. Strict JavaDoc and shaded
+JAR packaging passed. The existing harmless manifest overlap warning remains.
+
+Controller checks cover Human-first order, invalid retry, alternating turns,
+immediate Human/Machine victories, opponent-hero ownership, forced passes/draw,
+cancellation, terminal snapshots and game-end logging on a broken test strategy.
+Console checks cover pending features, malformed menu/move recovery, invalid
+axis/identifier retry, full-exit win, displayed machine moves, fresh sessions,
+EOF, missing trailing newline, read errors, coordinate labels and blocked draws.
+
+Three scripted packaged-JAR smoke sessions passed: malformed menu/pending
+actions plus invalid move retry and Human victory; valid Human move followed by
+a displayed random Machine move and menu return; EOF cancellation. JUL events
+and clean process exit were checked. Raw logs are in workspace `work`, outside
+the repository. Editor and persistence actions remain explicitly pending.
+
 ## Stage 3 — Business rules and random Strategy
 
 Verified on 6 October 2026 with workspace-local Java 17 and Maven 3.9.9.

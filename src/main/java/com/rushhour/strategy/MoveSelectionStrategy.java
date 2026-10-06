@@ -10,7 +10,7 @@ public interface MoveSelectionStrategy {
     /**
      * Chooses a move from the current state's legal successors.
      * @param state runtime board
-     * @return selected move, or empty if no move exists
+     * @return selected move, or empty if no move exists or human input is cancelled/exhausted
      */
     Optional<Move> selectMove(GameState state);
 }

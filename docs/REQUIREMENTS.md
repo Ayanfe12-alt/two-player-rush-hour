@@ -1,7 +1,7 @@
 # Requirements checklist
 
 Source: the entire supplied handover, including technology, marking, class,
-schedule and deliverable tables. Checked items are implemented in stages 1–3;
+schedule and deliverable tables. Checked items are implemented in stages 1–4;
 unchecked items remain planned. User scope overrides the handover's instructions
 to publish to GitHub and implement the full game immediately.
 
@@ -20,7 +20,7 @@ to publish to GitHub and implement the full game immediately.
 ## Model and gameplay (sections 1–3, 9–10)
 
 - [x] Positive N x M board dimensions, unique vehicle identities and positive fixed lengths.
-- [ ] Hardcoded default 6 x 12 level (stage 5).
+- [x] Hardcoded validated introductory 6 x 12 level; file fallback remains stage 5.
 - [x] Immutable horizontal/vertical orientation and validated vehicle placement.
 - [x] Immutable snapshots, defensive collection ownership and derived occupancy.
 - [x] Editor drafts versus complete playable layouts with one hero and exit per player.
@@ -30,18 +30,21 @@ to publish to GitHub and implement the full game immediately.
 - [x] Hero A and B roles with assigned boundary exits in the domain model.
 - [x] Complete departure through assigned exit wins; partial exit does not win.
 - [x] Immutable runtime GameState supports partial departure without weakening editor bounds.
-- [ ] Human A starts; either player may move any vehicle; exiting hero owns victory.
-- [ ] Forced pass and draw when neither player has legal moves.
+- [x] Human A starts; either player may move any vehicle; exiting hero owns victory.
+- [x] Forced pass and draw when neither player has legal moves.
 - [x] isValidMove, moveVehicle, getPossibleMoves, getPossibleStates, checkWinner implemented.
 - [x] Distinct exhaustive one-move successors and uniform random move selection strategy.
-- [ ] Wire RandomMachineStrategy into actual alternating Human/Machine turns (stage 4).
+- [x] Wire RandomMachineStrategy into actual alternating Human/Machine turns.
 
 ## Console, editor and files (sections 4–6)
 
-- [ ] Start Game, Edit Board, Load Board, Save Board and Exit menu.
-- [ ] Human vehicle/direction/distance input, validation and useful error messages.
+- [x] Five-option menu; Start Game and Exit work; Edit/Load/Save explicitly report pending.
+- [ ] Complete Edit Board, Load Board and Save Board menu actions (stage 5).
+- [x] Human vehicle/direction/distance input, validation and useful error messages.
+- [x] Retry invalid requests without consuming a turn; MENU cancellation; graceful EOF/read failure.
+- [x] Display current board, vehicle roles/identifiers, exits, active player and selected machine move.
 - [x] Deterministic board rendering with complete identifiers and zero-based row/column labels.
-- [ ] Console prompts explain coordinates and validate input (stage 4).
+- [x] Console prompts explain coordinates and validate input.
 - [ ] Add/remove vehicles, change position/length/orientation, set both heroes/exits.
 - [x] Board API validates editor replacements atomically; rejects overlap/out-of-bounds placement.
 - [ ] Wire replacement validation into the interactive BoardEditor (stage 5).
@@ -53,10 +56,10 @@ to publish to GitHub and implement the full game immediately.
 - [ ] SQLite boards/vehicles/exits relations and transactional save/load round trip.
 - [ ] BoardRepository interface and SQLiteBoardRepository implementation (Repository).
 - [x] MoveSelectionStrategy and injected RandomMachineStrategy (Strategy).
-- [ ] HumanStrategy and turn-controller integration (stage 4).
+- [x] HumanStrategy and turn-controller integration with injected streams and callbacks.
 - [x] VehicleFactory for validated creation and editor replacement (Factory); Board is a client.
 - [x] Startup logging and configurable JUL console handler.
-- [ ] Game started, human/machine moves, winner and game-ended logs; optional invalid moves.
+- [x] JUL game start, human/machine moves, invalid attempts, passes, winner/draw and game end.
 - [x] JavaDoc for every current production method, including private constructor.
 - [ ] JavaDoc for every added method and updated build/run/input documentation.
 
@@ -65,7 +68,8 @@ to publish to GitHub and implement the full game immediately.
 - [x] Setup tests verify SQLite query execution and bundled JUL configuration.
 - [x] Focused placement/value/snapshot tests: 69 domain cases, including parameterized inputs.
 - [x] Focused engine/strategy tests: 48 cases plus an exhaustive independent footprint oracle.
-- [ ] Persistence/input and turn-flow checks as their stages are added.
+- [x] Focused turn-controller and console-input tests (16 new cases).
+- [ ] Persistence and editor-input checks when stage 5 is added.
 - [x] Immutable orientation and identity; placement overlap/bounds; hero/exit completeness.
 - [x] Failed editor replacement preserves original board; copied collections cannot mutate snapshots.
 - [x] Horizontal/vertical movement, wrong axis, immutable orientation.
@@ -75,7 +79,7 @@ to publish to GitHub and implement the full game immediately.
 - [x] Both heroes, correct/wrong exits, alignment and partial/full departure.
 - [x] Opponent moving a hero still awards victory to that hero.
 - [x] Machine only selects legal successors; deterministic RNG injection tests.
-- [ ] Human-first turn flow, forced pass/draw and terminal game behavior.
+- [x] Human-first turn flow, forced pass/draw and terminal game behavior.
 - [ ] Editor rejection preserves board; TXT fallback; SQLite exit-preserving round trip.
 
 ## All six marking categories (60 points)

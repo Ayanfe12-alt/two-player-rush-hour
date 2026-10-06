@@ -2,7 +2,7 @@
 
 The following decisions fill gaps in the handover and follow the user's request.
 Domain, placement, movement, exit, victory and random-selection portions are
-implemented in stages 2–3. Turn scheduling and draw handling remain for stage 4.
+implemented in stages 2–4, including turn scheduling and forced pass/draw handling.
 
 1. Model coordinates are zero-based: `(row, column)` starts at `(0, 0)` at the
    upper left; rows increase downwards and columns increase rightwards.

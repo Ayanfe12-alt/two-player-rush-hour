@@ -90,5 +90,7 @@ mapping to all distinct successors with exactly one draw at the correct bound.
 Equal seeds reproduce equal move sequences. There are no probabilistic frequency
 thresholds or flaky statistical assertions.
 
-HumanStrategy, actual alternating turns, menu/input, forced pass/draw control and
-game-event logging remain the next stage. Saving/loading/editor UI remain later.
+Stage 4 integrates HumanStrategy, alternating turns, menu/input, forced pass/draw
+control and JUL events. Human input cancellation/EOF returns an empty request,
+which Game treats as cancellation rather than a voluntary pass. Game only passes
+when the engine reports no legal moves. Saving/loading/editor UI remain later.

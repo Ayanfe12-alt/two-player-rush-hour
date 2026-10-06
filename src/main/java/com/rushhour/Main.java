@@ -4,17 +4,21 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.logging.LogManager;
 import java.util.logging.Logger;
+import java.util.Random;
+import com.rushhour.game.GameEngine;
+import com.rushhour.io.DefaultBoard;
+import com.rushhour.ui.CommandInterface;
 
-/** Starts the staged Rush Hour command-line application. */
+/** Wires logging, the default board and the Rush Hour console application. */
 public final class Main {
     /** Prevents instantiation of the application entry point. */
     private Main() {
     }
 
     /**
-     * Loads the bundled logging configuration and reports setup status.
+     * Loads bundled logging configuration and runs the interactive console menu.
      *
-     * @param args command-line arguments; none are supported in the setup stage
+     * @param args command-line arguments; currently unused
      * @throws IOException if the bundled logging configuration cannot be read
      */
     public static void main(String[] args) throws IOException {
@@ -24,7 +28,8 @@ public final class Main {
             }
             LogManager.getLogManager().readConfiguration(configuration);
         }
-        Logger.getLogger(Main.class.getName()).info("Rush Hour application scaffold started");
-        System.out.println("Two-Player Rush Hour: domain model complete. Gameplay is planned for a later stage.");
+        var logger = Logger.getLogger("com.rushhour");
+        logger.info("Rush Hour application started");
+        new CommandInterface(System.in, System.out, DefaultBoard.create(), new GameEngine(), new Random(), logger).run();
     }
 }

@@ -1,2 +1,2 @@
-/** Pure movement and victory rules on immutable runtime states; turn control remains planned. */
+/** Pure movement rules, immutable runtime states, players and console-independent turn control. */
 package com.rushhour.game;

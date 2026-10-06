@@ -1,6 +1,6 @@
 # Staged implementation plan
 
-Stages 1–3 and the random-selection part of stage 4 are implemented. The remaining stages document the full handover
+Stages 1–4 are implemented. The remaining stages document the full handover
 requirements and should be implemented in subsequent requests.
 Tests, JavaDoc and relevant logging accompany each stage rather than waiting
 until the last day. The handover's suggested 5–12 October schedule is planning
@@ -34,8 +34,8 @@ context; this setup was requested on 6 October 2026.
 
 VehicleFactory is implemented and used by Board.repositionVehicle in stage 2.
 MoveSelectionStrategy and RandomMachineStrategy are implemented in stage 3,
-ahead of the rest of stage 4. HumanStrategy and the turn controller will consume
-the Strategy contract in stage 4. Repository remains planned for stage 5.
+ahead of the rest of stage 4. HumanStrategy and the turn controller now consume
+the Strategy contract. Repository remains planned for stage 5.
 
 ## Persistence plan
 
@@ -48,9 +48,9 @@ prepared statements and try-with-resources. No gameplay SQL belongs in GameEngin
 
 ## Next stage
 
-Stage 4 implements alternating Human/Machine turns, human input Strategy,
-command-line gameplay, menu, forced pass/draw handling and game-event logging.
-GameEngine and RandomMachineStrategy are ready for integration. Board represents
-editor layouts; GameState represents validated runtime snapshots, including
-partial and complete hero departure.
+Stage 5 implements the interactive BoardEditor, TXT BoardLoader/default fallback,
+BoardRepository and transactional SQLiteBoardRepository. Replace the pending
+Edit/Load/Save menu responses with actual operations. Keep editor changes to
+the menu layout separate from runtime GameState snapshots; saved boards are
+level layouts, not suspended sessions. DefaultBoard is ready for loader fallback.
 GitHub publication remains a separate, explicitly authorized action.

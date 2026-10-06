@@ -1,2 +1,2 @@
-/** Planned console menu, board rendering and human input handling. */
+/** Testable console menu, gameplay presentation and whole-line human input parsing. */
 package com.rushhour.ui;

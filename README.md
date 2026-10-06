@@ -2,8 +2,8 @@
 
 Java 17 command-line project based on the complete
 `Rush_Hour_Project_Handover_Resent.docx` (18 sections and five tables).
-**Stages 1–3 are complete: scaffolding, immutable model, business rules and random
-move selection. Interactive gameplay is still pending.**
+**Stages 1–4 are complete: scaffolding, immutable model, business rules and
+interactive Human versus random Machine gameplay. Editor and persistence are pending.**
 
 ## Build and run
 
@@ -23,7 +23,8 @@ HTML JavaDoc is also available in `target/reports/apidocs` after the documentati
 goal. Compiler release 17 prevents using APIs newer than Java 17. Tests are
 excluded from the executable JAR. `java.util.logging` is supplied by the JDK;
 `src/main/resources/logging.properties` configures console logging. Persistent
-game-event logs will be added with gameplay.
+game events include start, human/machine moves, invalid attempts, passes,
+winner/draw, cancellation and game end.
 
 For this workspace, Java 17 and Maven were downloaded into `../../work/tools`
 without changing system PATH or installing them globally. In PowerShell, from
@@ -51,6 +52,9 @@ other checkouts should use their own JDK 17 and Maven installation.
 - `src/test/java/com/rushhour/model/`: placement, value, snapshot and completeness tests.
 - `src/main/java/com/rushhour/game/`: immutable GameState and pure GameEngine.
 - `src/main/java/com/rushhour/strategy/`: Strategy contract and uniform random selector.
+- `src/main/java/com/rushhour/game/Game.java` and player classes: stream-independent turn flow.
+- `src/main/java/com/rushhour/ui/CommandInterface.java`: injected console streams and menu.
+- `src/main/java/com/rushhour/io/DefaultBoard.java`: validated introductory 6 x 12 layout.
 - `src/test/java/com/rushhour/game/` and `strategy/`: rules/oracle and deterministic RNG checks.
 - `levels/README.md`: planned level file contract; no loader yet.
 - `docs/REQUIREMENTS.md`: checklist and all six marking categories.
@@ -58,13 +62,15 @@ other checkouts should use their own JDK 17 and Maven installation.
 - `docs/ASSUMPTIONS.md`: explicit rule and input decisions.
 - `docs/DOMAIN_MODEL.md`: API, validation, rendering and editor/gameplay boundaries.
 - `docs/GAME_RULES.md`: runtime movement/exit API and random-selection contract.
+- `docs/CONSOLE.md`: input format, menu, cancellation and pending features.
 - `docs/VERIFICATION.md`: recorded setup and domain verification.
 - `.gitignore`: Maven, database, log, IDE and OS exclusions.
 
-Factory and random move-selection Strategy are implemented. HumanStrategy and
-turn/menu integration remain for stage 4; Repository remains for stage 5.
+Factory and both human/random move-selection Strategies are implemented.
+Repository remains for stage 5.
 GameEngine checks complete paths and exact full exits on immutable GameState
-snapshots. No interactive console menu has been added yet.
+snapshots. The menu starts a fresh game on the default board; Edit/Load/Save
+explicitly report pending implementation.
 
 Git is local only. No remote, GitHub repository or push is part of these stages.
 The handover's Mac/IntelliJ choice is an IDE preference; this Maven project is
