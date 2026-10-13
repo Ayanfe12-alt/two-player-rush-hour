@@ -73,6 +73,9 @@ Optional arguments are `--java path/to/jdk-17/bin/java`, `--port 8766`,
 use the project's `rushhour.db`. The server binds only to 127.0.0.1, checks
 local hosts/origins and protects input/restart requests with a per-launch token.
 It is not a public hosting service. Stop it with Ctrl+C in its terminal.
+On Windows, the running Java console keeps the JAR open. Before `mvn clean`,
+choose `5` at the console's main menu to exit Java, or stop the server. After
+`mvn package` recreates the JAR, use Restart console to play again.
 The optional HTTP/Java integration checks run with
 `python scripts/test_browser_console.py`; set `RUSHHOUR_JAVA` if Java is not
 on PATH. These four checks are separate from the 171-case JUnit suite.

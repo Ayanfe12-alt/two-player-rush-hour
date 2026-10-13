@@ -1,5 +1,34 @@
 # Stage verification
 
+## Checklist recheck — 13 October 2026
+
+The local history was reviewed: six real staged commits through e7fbe38,
+clean working tree before this documentation update, no GitHub remote and no
+tracked databases, logs, Maven output, IDE metadata or Python bytecode.
+Git's ownership check required a command-scoped safe.directory for this exact
+user-requested repository; no global setting was changed.
+
+The original repository's `mvn clean test` was blocked when Windows refused to
+delete rushhour.jar, which the user's running browser console held open.
+To preserve that session, an isolated export of the same committed source was
+built using Java 17.0.20.1, Maven 3.9.9 and the existing dependency cache:
+
+| Recheck | Result |
+| --- | --- |
+| `mvn -o -B clean test` (isolated committed-source copy) | 171 cases; 0 failures/errors/skips; BUILD SUCCESS |
+| `mvn -o -B package` | Executable dependency JAR and JavaDoc JAR generated; BUILD SUCCESS |
+| `mvn -o -B javadoc:javadoc` | Strict private-member JavaDoc; BUILD SUCCESS |
+| Compiler-AST JavaDoc completeness | 275 declarations; zero incomplete descriptions/tags |
+| Packaged CLI smoke harness | All 13 scenarios passed |
+| Browser/Java/SQLite integration suite | All four tests passed |
+
+The manifest overlap warning is the previously documented harmless Shade
+warning. Generated documentation and test reports were restored to the main
+project, retaining the JAR used by the browser. The README now explains exiting
+Java before clean on Windows. No gameplay source or user database was changed.
+GitHub publication remains pending explicit user instruction; it is not
+claimed as a completed deliverable.
+
 ## Follow-up — Local browser console
 
 At the user's request, scripts/browser_console.py now exposes the existing Java
