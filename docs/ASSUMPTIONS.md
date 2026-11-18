@@ -1,69 +1,220 @@
-# Rule and input assumptions
+# Rule and Input Assumptions
 
-The following decisions fill gaps in the handover and follow the user's request.
-Domain, placement, movement, exit, victory and random-selection portions are
-implemented in stages 2–5, including turn flow, editor operations, loading and storage.
+This document records the technical assumptions used by the Rush Hour implementation.
 
-1. Model coordinates are zero-based: `(row, column)` starts at `(0, 0)` at the
-   upper left; rows increase downwards and columns increase rightwards.
-   Console display and input are also zero-based, with row and column labels
-   and prompts stating valid ranges. A 6 x 12 board accepts rows 0–5 and columns
-   0–11. Text files and SQLite use the same convention. Vehicle position is its
-   topmost cell for vertical vehicles or leftmost cell for horizontal vehicles.
-2. Each exit has a boundary side (`LEFT`, `RIGHT`, `TOP`, `BOTTOM`) and an index.
-   LEFT/RIGHT use a row index; TOP/BOTTOM use a column index. Indices must lie
-   within that boundary. Exit assignment is persisted, not inferred from a hero.
-3. Only the hero assigned to an exit may cross it. Its orientation must align:
-   horizontal for LEFT/RIGHT and vertical for TOP/BOTTOM. Neutrals and the other
-   hero cannot use that exit. An assigned hero may be moved by either player.
-4. Victory occurs only when the entire hero has passed through its assigned exit.
-   Partial departure does not win. An exiting move may leave the hero partially
-   outside, represented by its anchor position; its in-board cells still block
-   others. The swept path must be empty inside the board. Distances are positive
-   and bounded by complete departure, avoiding infinitely many equivalent moves.
-   A new or edited board must have every vehicle fully inside the board.
-5. Either player may move any vehicle. Victory belongs to Hero A (Human) or
-   Hero B (Machine) according to the hero that exits, regardless of the mover.
-   Human A starts. A turn is one vehicle sliding any positive legal distance.
-6. A player with no legal moves passes. If neither can move, the game is a draw.
-   With shared vehicle access, both players have the same legal move set; an
-   empty set therefore permits immediate draw detection. A voluntarily refused
-   or invalid move is not a forced pass.
-7. Orientation is immutable during gameplay. The editor changes orientation by
-   creating and validating a replacement vehicle, committing it only after the
-   whole candidate board is valid; failed replacement leaves the original intact.
+## Coordinates
 
-## Additional implementation decisions
+1. Coordinates are zero-based.
 
-- Board dimensions are positive N x M; 6 x 12 is the default, not a fixed limit.
-  Length is a positive fixed integer, typically 2 or 3, that must fit when placed.
-- Editing may temporarily omit heroes/exits; starting a game requires exactly
-  one hero and one assigned exit per player, with compatible orientations.
-- Board validates exit compatibility with both orientation and fixed lane:
-  a horizontal hero must already occupy the exit's row; a vertical hero must
-  already occupy its column, because sliding cannot change that lane. Drafts
-  also reject incompatibility when both the hero and its exit are present.
-- Each hero has a distinct boundary opening. Identifiers are case-sensitive
-  console tokens using ASCII letters, digits, underscores or hyphens. Empty
-  cells render as a dot. These additional domain choices are documented in
-  `DOMAIN_MODEL.md`.
-- RandomMachineStrategy chooses uniformly from distinct legal successor
-  states; each generated move identifies one vehicle, direction and distance.
-  Inject the random generator so legality and selection can be tested repeatably.
-- Saved boards are level layouts, not suspended games. Preserve dimensions,
-  vehicle identities, positions, lengths, orientations, roles and both exits.
-  Add an `exits` relation to the handover's suggested boards/vehicles schema.
-- The sample TXT lacks exits and appears concatenated. The line-based format uses
-  `EXIT A|B LEFT|RIGHT|TOP|BOTTOM index`. With no EXIT records, derive A as RIGHT
-  (horizontal) or BOTTOM (vertical), and B as LEFT (horizontal) or TOP (vertical),
-  from the fixed hero row/column. If any explicit EXIT appears, both must be
-  supplied. Invalid/incomplete levels load the hardcoded fallback with an
-  explanation. See `levels/README.md`.
-- SQLite saves create new records, including when names repeat. Drafts can save
-  without completeness; the repository preserves draft/playable mode, and the
-  console requires full validation before gameplay. Console loading opens saved
-  layouts as editor drafts. Saving never resumes games.
-- No repetition draw rule or advanced AI is requested. Do not silently introduce
-  either. The user-directed staged plan replaces the handover's dated schedule.
-  Implementation and final verification completed on 6 October 2026, before
-  the handover's 12 October target. GitHub publication awaits explicit instruction.
+   `(row, column)` starts at `(0, 0)` in the upper-left corner.
+
+2. Rows increase downward and columns increase to the right.
+
+3. A 6 × 12 board therefore uses:
+
+    - rows `0–5`
+    - columns `0–11`
+
+4. Vehicle position represents:
+
+    - the leftmost cell for a horizontal vehicle
+    - the topmost cell for a vertical vehicle
+
+5. Console input, TXT level files and SQLite persistence use the same coordinate system.
+
+## Exits
+
+1. Each exit has:
+
+    - a player assignment
+    - a boundary side
+    - a boundary index
+
+2. Supported boundary sides are:
+
+    - `LEFT`
+    - `RIGHT`
+    - `TOP`
+    - `BOTTOM`
+
+3. `LEFT` and `RIGHT` exits use a row index.
+
+4. `TOP` and `BOTTOM` exits use a column index.
+
+5. Exit indices must be inside the corresponding board boundary.
+
+6. Each Hero Car has its own assigned exit.
+
+7. The Hero Car orientation must be compatible with the exit:
+
+    - horizontal for `LEFT` or `RIGHT`
+    - vertical for `TOP` or `BOTTOM`
+
+8. The Hero Car must already be in the same fixed lane as its exit because vehicles cannot change lanes during gameplay.
+
+9. The two Hero Cars must use distinct physical boundary openings.
+
+## Vehicle Movement
+
+1. Vehicles may move only along their fixed orientation.
+
+2. Vehicles cannot rotate during gameplay.
+
+3. A move may cover any positive number of cells.
+
+4. Every traversed in-board cell must be empty.
+
+5. Vehicles cannot:
+
+    - jump over another vehicle
+    - overlap another vehicle
+    - move outside the board through an unassigned boundary
+
+6. Normal vehicles always remain completely inside the board.
+
+7. Only the assigned Hero Car may move through its own exit.
+
+8. The other Hero Car and normal vehicles cannot use that exit.
+
+## Hero Car Exits and Victory
+
+1. A Hero Car may move partially outside the board through its assigned exit.
+
+2. Any visible portion of a partially exited Hero Car still occupies board cells and can block other vehicles.
+
+3. A partially exited Hero Car may move back inside through the same exit.
+
+4. Victory occurs only when the entire Hero Car has left the board.
+
+5. Movement beyond complete departure is not allowed.
+
+6. This gives one final winning position for each exit rather than multiple equivalent positions outside the board.
+
+## Players and Turns
+
+1. Human Player A always starts.
+
+2. Machine Player B plays second.
+
+3. Either player may move any vehicle.
+
+4. Vehicle ownership does not restrict who may move it.
+
+5. Victory belongs to the owner of the Hero Car that completely exits, regardless of which player performed the move.
+
+6. Invalid Human input does not consume the turn.
+
+7. Returning to the menu is not treated as a pass.
+
+## No Legal Moves
+
+1. If no legal moves exist, the active player passes.
+
+2. Two consecutive forced passes produce a draw.
+
+3. Because both players may move every vehicle, both players have the same legal move set.
+
+4. No repetition-based draw rule or turn-limit draw is used.
+
+## Board Editing
+
+1. Board dimensions must be positive.
+
+2. Vehicle length must be positive.
+
+3. Vehicle length is typically 2 or 3 cells, but the implementation allows other positive lengths if they fit the board.
+
+4. Every vehicle on an edited or newly loaded board must be completely inside the board.
+
+5. Draft boards may temporarily lack Hero Cars or exits.
+
+6. A game may start only when the board contains:
+
+    - exactly one `HERO_A`
+    - exactly one `HERO_B`
+    - one compatible exit for each Hero Car
+
+7. Vehicle orientation is immutable in each `Vehicle` value.
+
+8. Changing a vehicle's orientation in the editor creates a replacement `Vehicle`.
+
+9. Every edit validates the complete candidate board before replacing the current draft.
+
+10. If validation fails, the previous board remains unchanged.
+
+## Vehicle Identifiers
+
+Vehicle identifiers are case-sensitive and may contain:
+
+- ASCII letters
+- digits
+- underscores
+- hyphens
+
+Empty cells are displayed using a dot (`.`).
+
+## Machine Selection
+
+`RandomMachineStrategy` selects uniformly from the distinct legal next game states.
+
+Each generated move contains:
+
+- vehicle identifier
+- direction
+- distance
+
+The random generator is injected so machine behavior can be tested reproducibly.
+
+## TXT Level Files
+
+TXT levels use a line-based format.
+
+Vehicle format:
+
+```text
+vehicleId row column length H|V HERO_A|HERO_B|NORMAL
+```
+
+Exit format:
+
+```text
+EXIT A|B LEFT|RIGHT|TOP|BOTTOM index
+```
+
+If no `EXIT` records are present, default exits are derived from the Hero Car orientation and lane:
+
+- Hero A:
+    - horizontal → `RIGHT`
+    - vertical → `BOTTOM`
+- Hero B:
+    - horizontal → `LEFT`
+    - vertical → `TOP`
+
+If any explicit exit is supplied, both Hero Car exits must be supplied.
+
+Invalid, incomplete, missing or unreadable level files use the hardcoded default board.
+
+See `levels/README.md` for the level format.
+
+## SQLite Persistence
+
+Saved database records represent board layouts, not suspended games.
+
+Saved data includes:
+
+- board dimensions
+- vehicle identifiers
+- vehicle positions
+- vehicle lengths
+- vehicle orientations
+- vehicle roles
+- assigned exits
+- draft/playable mode
+
+Saving always creates a new record.
+
+Repeated names are allowed and do not overwrite previous records.
+
+Draft boards may be saved even when they are not complete enough to start a game.
+
+Loaded database boards return to the editor as drafts before gameplay.

@@ -1,94 +1,89 @@
-# Console gameplay
+# Rule and Input Assumptions
 
-Build with `mvn clean verify`, then launch `java -jar target/rushhour.jar`.
-The menu contains Start Game, Edit Board, Load Board, Save Board and Exit.
-Start Game validates the current draft and starts a fresh Human A versus random
-Machine B session. Startup loads the optional TXT path (default
-`levels/default.txt`) or its matching hardcoded fallback. The optional second
-argument selects the SQLite file (default `rushhour.db`).
+This document records the technical assumptions used by the Rush Hour implementation.
 
-The board shows zero-based row/column labels, each vehicle identifier, current
-anchors, both assigned exits and the active turn. Vehicle definitions show
-role, immutable orientation and length. Rows increase downwards and columns
-rightwards. LEFT/RIGHT exit indices are rows; TOP/BOTTOM indices are columns.
+## Coordinates
 
-At a human prompt enter one complete line:
+1. Coordinates are zero-based.
 
-```text
-A RIGHT 3
-C DOWN 1
-MENU
-```
+   `(row, column)` starts at `(0, 0)` in the upper-left corner.
 
-Vehicle identifiers are case-sensitive. Direction names are case-insensitive:
-UP, DOWN, LEFT or RIGHT. Distance is a positive integer. A request may select
-either hero or any neutral vehicle. Malformed values and illegal moves display
-an explanation and retry without consuming A's turn or invoking the machine.
-MENU, in either case, cancels the session and returns to the menu. EOF or an
-input read error cancels the active session and terminates the application.
+2. Rows increase downward and columns increase to the right.
 
-Human A always starts. After every valid move the controller checks victory
-before switching players. It prints the machine's selected vehicle, direction
-and distance. Complete hero departure awards the hero's owner, even if the
-opponent made the move. With no legal moves, A and B each pass and the game
-ends as a draw. Both players share the legal move set, so an isolated forced
-pass cannot be followed by an opponent move under these rules. Cancellation
-and invalid input are never treated as passes.
+3. A 6 × 12 board therefore uses:
 
-JUL logs start, Human/Machine moves, invalid attempts, forced passes,
-winner/draw/cancellation and end. Logging is separate from injected console
-output and uses the bundled ConsoleHandler. Game end is logged even when an
-injected strategy violates its contract. Production uses RandomMachineStrategy,
-which always selects a legal move when successors exist.
+    - rows `0–5`
+    - columns `0–11`
 
-The default is deliberately introductory: A can fully exit with `A RIGHT 11`,
-or B with `B LEFT 10`, on the first turn. Shorter/neutral moves allow alternating
-Human/Machine play. Use the editor or load another TXT/SQLite layout for a
-more challenging board.
+4. Vehicle position represents:
 
-CommandInterface accepts InputStream, OutputStream, playable Board, GameEngine,
-RandomGenerator and Logger. It does not close caller-owned streams. HumanStrategy
-adapts input through an injected callback; Game communicates through Observer
-events and knows nothing about streams or text parsing. MachinePlayer delegates
-to the injected selection strategy. Tests control inputs, outputs, randomness
-and logger handlers without replacing System.in/System.out globally. The
-extended constructor also injects BoardRepository for storage tests.
+    - the leftmost cell for a horizontal vehicle
+    - the topmost cell for a vertical vehicle
 
-## Editor and storage
+5. Console input, TXT level files and SQLite persistence use the same coordinate system.
 
-Editor commands are whole lines, shown when selecting Edit Board:
+## Exits
 
-```text
-ADD X 0 0 2 H NORMAL
-REMOVE X
-POSITION C 3 4
-LENGTH C 3
-ORIENTATION C H
-HERO A C
-EXIT A RIGHT 3
-CLEAR_EXIT A
-NEW 6 12
-SHOW
-SAVE
-DONE
-```
+1. Each exit has:
 
-ADD accepts `id row column length H|V HERO_A|HERO_B|NORMAL`. Commands/enums are
-case-insensitive; vehicle identifiers retain case. HERO demotes the previous
-hero for that player to NORMAL. Clear an incompatible exit with CLEAR_EXIT
-before changing a hero's lane/orientation or reassigning it, then configure a
-compatible exit. Every edit validates the entire candidate before replacing the
-draft; failed edits leave it unchanged. NEW creates an empty valid draft. DONE
-or MENU returns to the menu, retaining accepted edits. SAVE inside the editor
-and Save Board in the menu both prompt for a name and create a new SQLite record.
+    - a player assignment
+    - a boundary side
+    - a boundary index
 
-Drafts may omit heroes/exits and still save. Start Game rejects incomplete drafts
-without starting a session. Saving the same name creates another ID, never an
-overwrite. A success message includes the committed record ID.
+2. Supported boundary sides are:
 
-Load Board asks for source 1 (SQLite) or 2 (TXT). SQLite lists IDs, names,
-dimensions and mode, then asks for an ID. Loading opens that layout as a draft;
-bad/missing IDs and database errors leave the current draft unchanged. TXT asks
-for a path; missing/invalid files explain the error and replace the draft with
-the hardcoded fallback. MENU cancels prompts; EOF terminates gracefully. See
-`levels/README.md` and `PERSISTENCE.md` for formats and semantics.
+    - `LEFT`
+    - `RIGHT`
+    - `TOP`
+    - `BOTTOM`
+
+3. `LEFT` and `RIGHT` exits use a row index.
+
+4. `TOP` and `BOTTOM` exits use a column index.
+
+5. Exit indices must be inside the corresponding board boundary.
+
+6. Each Hero Car has its own assigned exit.
+
+7. The Hero Car orientation must be compatible with the exit:
+
+    - horizontal for `LEFT` or `RIGHT`
+    - vertical for `TOP` or `BOTTOM`
+
+8. The Hero Car must already be in the same fixed lane as its exit because vehicles cannot change lanes during gameplay.
+
+9. The two Hero Cars must use distinct physical boundary openings.
+
+## Vehicle Movement
+
+1. Vehicles may move only along their fixed orientation.
+
+2. Vehicles cannot rotate during gameplay.
+
+3. A move may cover any positive number of cells.
+
+4. Every traversed in-board cell must be empty.
+
+5. Vehicles cannot:
+
+    - jump over another vehicle
+    - overlap another vehicle
+    - move outside the board through an unassigned boundary
+
+6. Normal vehicles always remain completely inside the board.
+
+7. Only the assigned Hero Car may move through its own exit.
+
+8. The other Hero Car and normal vehicles cannot use that exit.
+
+## Hero Car Exits and Victory
+
+1. A Hero Car may move partially outside the board through its assigned exit.
+
+2. Any visible portion of a partially exited Hero Car still occupies board cells and can block other vehicles.
+
+3. A partially exited Hero Car may move back inside through the same exit.
+
+4. Victory occurs only when the entire Hero Car has left the board.
+
+5. Movement beyond

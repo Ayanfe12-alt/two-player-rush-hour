@@ -1,90 +1,226 @@
-# Immutable domain model
+# Immutable Domain Model
 
-Stage 2 provides Board, Vehicle, Move, Orientation, Direction, VehicleType,
-PlayerType, Exit and VehicleFactory. Records provide immutable vehicle, move
-and exit values; Board is a final class with a private validating constructor.
+The domain model provides `Board`, `Vehicle`, `Move`, `Orientation`, `Direction`, `VehicleType`, `PlayerType`, `Exit` and `VehicleFactory`.
+
+Records provide immutable vehicle, move and exit values. `Board` is a final class with a private validating constructor.
+
 No setter, mutable vehicle reference or occupancy array is exposed.
 
-## Validation and ownership
+## Validation and Ownership
 
 Vehicle identity, length, orientation, role and anchor coordinates are immutable.
-Identifiers are case-sensitive nonempty tokens of ASCII letters, digits,
-underscores or hyphens. Length is positive; anchors for these editor layouts are
-nonnegative. Orientation and role cannot be null. Direct record construction
-enforces the same intrinsic validation as VehicleFactory.
 
-Board validates positive dimensions, full vehicle fit, identifier uniqueness,
-overlap, at most one hero per player, exit uniqueness, boundary ranges and
-compatibility. Fit checks use subtraction to avoid overflow. Occupancy is derived
-on query from the immutable placements, so position and occupancy cannot diverge.
-Collision validation compares occupied intervals without allocating a grid.
+Identifiers are case-sensitive nonempty tokens containing ASCII letters, digits, underscores or hyphens.
 
-`Board.draft(rows, columns, vehicles, exits)` permits missing heroes and exits.
-An exit may exist before its hero, but must be in range. Once both are present,
-the orientation and fixed lane must match. LEFT/RIGHT require a horizontal hero
-in the exit row; TOP/BOTTOM require a vertical hero in the exit column.
-Two heroes cannot share the same physical opening. Drafts still reject duplicate
-hero roles, duplicates, collisions and invalid placements.
+Length must be positive. Initial vehicle anchors must be nonnegative.
 
-`Board.playable(...)` and `asPlayable()` require exactly one HERO_A, one HERO_B
-and one compatible assigned exit per player. This means a valid initial layout,
-not a guarantee that the puzzle is solvable. It does not start or simulate a game.
-`isPlayable()` reports the declared validation mode; even a complete draft must
-be promoted explicitly. `asDraft()` permits incomplete editor operations again.
+Orientation and role cannot be null.
 
-Collections are copied on construction and exposed as unmodifiable maps.
-Vehicles iterate lexicographically by identifier; exits iterate A then B.
-`snapshot()` safely returns the immutable board itself. Subsequent updates
-produce separate board values, leaving the retained snapshot unchanged.
+Direct record construction enforces the same intrinsic validation as `VehicleFactory`.
 
-## Editor updates and the Factory pattern
+`Board` validates:
 
-- `withVehicle` inserts a new identifier; it rejects duplicate identifiers.
-- `replaceVehicle` replaces an existing identifier and validates the whole board.
-- `repositionVehicle` uses VehicleFactory.reposition to preserve fixed attributes.
-- `withoutVehicle` removes an existing vehicle and revalidates completeness.
-- `withExit` inserts or replaces one player's exit; `withoutExit` removes it.
-- Every operation retains draft/playable mode. A playable update cannot remove a
-  required hero or exit. Unknown vehicle identifiers are rejected.
+- positive dimensions
+- full vehicle fit
+- unique vehicle identifiers
+- collision-free placement
+- at most one Hero Car per player
+- exit uniqueness
+- exit boundary ranges
+- Hero Car and exit compatibility
 
-VehicleFactory creates intrinsically valid values. Its `replacement` operation
-allows editor changes of length, axis and role while preserving identity; Board
-performs contextual validation when accepting the replacement. Changing a hero's
-lane or axis may require an intermediate draft with its old exit removed.
-Failed updates throw and leave the original value untouched. No placement method
-checks a slide's swept path; repositioning is specifically an editor operation.
+Placement validation uses subtraction when checking available space so very large lengths do not overflow integer arithmetic.
 
-```java
-var vehicle = VehicleFactory.create("C", 0, 0, 3,
-        Orientation.HORIZONTAL, VehicleType.NORMAL);
-var initial = Board.draft(6, 12, List.of(vehicle), List.of());
+Occupancy is derived directly from immutable vehicle placements. There is no separate mutable grid that could become inconsistent with vehicle positions.
+
+Collision checking compares the occupied row and column ranges of vehicles without allocating a board-sized occupancy array.
+
+## Draft and Playable Boards
+
+`Board.draft(rows, columns, vehicles, exits)` permits missing Hero Cars and exits.
+
+An exit may exist before its Hero Car, but its boundary index must still be valid.
+
+Once both a Hero Car and its assigned exit exist, their orientation and lane must be compatible:
+
+- `LEFT` and `RIGHT` require a horizontal Hero Car in the exit row
+- `TOP` and `BOTTOM` require a vertical Hero Car in the exit column
+
+Two Hero Cars cannot use the same physical boundary opening.
+
+Draft boards still reject:
+
+- duplicate vehicle identifiers
+- duplicate Hero Car roles
+- collisions
+- invalid placements
+- incompatible Hero Car and exit combinations
+
+`Board.playable(...)` and `asPlayable()` require:
+
+- exactly one `HERO_A`
+- exactly one `HERO_B`
+- exactly one compatible assigned exit per player
+
+A playable board represents a valid starting layout. It does not guarantee that the puzzle is solvable.
+
+`isPlayable()` reports the board's validation mode.
+
+A complete draft remains a draft until it is explicitly promoted with `asPlayable()`.
+
+`asDraft()` returns a draft version that permits incomplete editor operations again.
+
+## Immutability
+
+Collections supplied to `Board` are copied during construction.
+
+The board exposes unmodifiable maps.
+
+Vehicle identifiers are stored in lexicographical order.
+
+Exit assignments are stored in player order.
+
+`snapshot()` safely returns the immutable board itself.
+
+Every board update creates and validates a new board value.
+
+The original board remains unchanged.
+
+## Editor Updates and the Factory Pattern
+
+Available board update operations include:
+
+- `withVehicle` — inserts a new vehicle
+- `replaceVehicle` — replaces an existing vehicle
+- `repositionVehicle` — changes a vehicle's editor position
+- `withoutVehicle` — removes a vehicle
+- `withExit` — inserts or replaces a player's exit
+- `withoutExit` — removes an exit
+
+Every operation retains the board's current draft/playable mode.
+
+A playable board cannot be updated in a way that removes required Hero Cars or exits.
+
+Unknown vehicle identifiers are rejected.
+
+`VehicleFactory` creates intrinsically valid `Vehicle` values.
+
+Its `replacement` method allows editor changes to:
+
+- position
+- length
+- orientation
+- role
+
+while preserving vehicle identity.
+
+`Board` then performs contextual validation before accepting the replacement.
+
+Changing a Hero Car's lane or orientation may require removing its old exit first, applying the vehicle change, and then assigning a new compatible exit.
+
+Failed updates throw an exception and leave the original board unchanged.
+
+Editor repositioning checks the final placement only. It does not simulate the swept movement path used during gameplay.
+
+Example:
+
+```java id="1z4myz"
+var vehicle = VehicleFactory.create(
+        "C",
+        0,
+        0,
+        3,
+        Orientation.HORIZONTAL,
+        VehicleType.NORMAL
+);
+
+var initial = Board.draft(
+        6,
+        12,
+        List.of(vehicle),
+        List.of()
+);
+
 var snapshot = initial.snapshot();
+
 var changed = initial.repositionVehicle("C", 2, 4);
-// snapshot still has C at (0, 0); changed has C at (2, 4).
+
+// snapshot still contains C at (0, 0)
+// changed contains C at (2, 4)
 ```
 
-Invalid non-null values or layout conflicts throw IllegalArgumentException;
-missing required references throw NullPointerException. `occupantAt` rejects
-coordinates outside the board and returns Optional.empty for an empty cell.
+Invalid non-null values or layout conflicts throw `IllegalArgumentException`.
 
-## Rendering and equality
+Missing required reference values throw `NullPointerException`.
 
-`render()` and `toString()` include dimensions/mode, zero-based row and column
-labels, full vehicle identifiers, dots for empty cells and assigned exit records.
-Columns are padded to the longest identifier or coordinate. Ordering and LF
-line endings are fixed, independent of insertion order, OS or locale.
-Board equality/hash code include dimensions, placements, exits and mode.
+`occupantAt(row, column)` rejects coordinates outside the board and returns `Optional.empty()` when the requested cell is empty.
 
-## Stage boundary
+## Rendering and Equality
 
-Move validates identifier, non-null direction and positive distance only; it is
-a request, not a validated legal slide. Direction supplies its axis and unit
-row/column deltas. VehicleType identifies a hero's owner; neutral vehicles have
-no owner. Player A is Human and B is Machine, irrespective of who moves a hero.
+`render()` and `toString()` include:
 
-Stage 3 adds GameState and GameEngine for gameplay path checks, random selection,
-partial/full departure and victory. Board/Vehicle retain the strict editor rules.
-GameState starts from a playable Board and provides immutable runtime Placement
-values with current signed anchors. The only transition path revalidates a Move
-through GameEngine; there is no public insertion of runtime placements.
-See `GAME_RULES.md` for runtime API and selection behavior.
+- board dimensions
+- draft/playable mode
+- zero-based row and column labels
+- complete vehicle identifiers
+- dots for empty cells
+- assigned exits
+
+Columns are padded according to the longest identifier or coordinate.
+
+Vehicle and exit ordering is deterministic.
+
+The rendering uses stable line endings and is independent of caller insertion order.
+
+Board equality and hash code include:
+
+- dimensions
+- vehicle placements
+- exits
+- validation mode
+
+## Runtime Relationship
+
+`Move` validates only the structure of a move request:
+
+- vehicle identifier
+- non-null direction
+- positive distance
+
+A `Move` object is not proof that a gameplay move is legal.
+
+`Direction` provides:
+
+- compatible orientation
+- row delta
+- column delta
+
+`VehicleType` identifies whether a vehicle is:
+
+- `HERO_A`
+- `HERO_B`
+- `NORMAL`
+
+Hero roles identify the owner of the Hero Car. Normal vehicles have no owner.
+
+Player A represents the Human player and Player B represents the Machine player.
+
+Either player may still move any vehicle.
+
+Gameplay uses `GameState` and `GameEngine` for:
+
+- path validation
+- collision checking during movement
+- exit traversal
+- partial Hero Car exits
+- full departure
+- successor generation
+- winner detection
+
+`GameState` starts from a playable `Board` and stores immutable runtime placements.
+
+Runtime placements may use signed coordinates while a Hero Car is partially outside the board.
+
+Gameplay transitions are validated through `GameEngine`.
+
+See `GAME_RULES.md` for detailed runtime movement and victory behavior.

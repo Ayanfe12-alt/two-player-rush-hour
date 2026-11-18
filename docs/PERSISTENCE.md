@@ -46,5 +46,4 @@ Invalid TXT files have a documented hardcoded fallback; database failures do not
 
 Temporary-database tests check new-instance round trips, repeated names, drafts,
 quoted names, corrupt-layout rejection, foreign keys/cascades and rollback after
-a forced child-insert failure. A packaged-JAR smoke test saves in one process,
-then reopens, lists/selects and plays the edited board in another process.
+a forced child-insert failure.
